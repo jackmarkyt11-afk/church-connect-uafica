@@ -111,4 +111,18 @@ setupLeadershi
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>p();save();
 </script>
+ <script>
+if (!firebase.apps.length) {
+  firebase.initializeApp({
+    apiKey: "AIzaSyCQSu6aXqpaqpJ4GkjQ443nXveKA05YfE4",
+    authDomain: "church-connect-uafica.firebaseapp.com",
+    projectId: "church-connect-uafica",
+    storageBucket: "church-connect-uafica.firebasestorage.app",
+    messagingSenderId: "76679068127",
+    appId: "1:76679068127:web:92bd8a5a2727af259a6c6a"
+  });
+}
+window.ccAuth = firebase.auth();
+window.ccDb = firebase.firestore();
+ </script>
 </body></html>
