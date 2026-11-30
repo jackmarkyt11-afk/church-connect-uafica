@@ -92,8 +92,50 @@ let current=null, selected=1, mode='login';
 function save(){localStorage.setItem(KEY,JSON.stringify(assemblies));localStorage.setItem(USERS,JSON.stringify(users));localStorage.setItem(LEADERS,JSON.stringify(leadership));document.getElementById('filled').textContent=assemblies.filter(a=>a.leader.trim()).length}
 function authMode(m){mode=m;document.getElementById('registerFields').classList.toggle('hidden',m!=='register');document.getElementById('loginTab').classList.toggle('active',m==='login');document.getElementById('registerTab').classList.toggle('active',m==='register');document.getElementById('authSubmit').textContent=m==='login'?'Log in':'Create account';document.getElementById('authMessage').textContent=m==='login'?'Log in to access the assembly directory.':'New member accounts require administrator approval in the production app.'}
 function fillAdmin(){document.getElementById('authEmail').value='admin@churchconnect.demo';document.getElementById('authPassword').value='Connect100!'}
-function submitAuthDemo(){let email=document.getElementById('authEmail').value.trim().toLowerCase(),pass=document.getElementById('authPassword').value;if(mode==='register'){let name=document.getElementById('regName').value.trim();if(!name||!email||pass.length<6)return alert('Enter your name, email and a password of at least 6 characters.');if(users.some(u=>u.email===email))return alert('An account with that email already exists.');users.push({name,email,password:pass,role:'member',approved:false});localStorage.setItem(USERS,JSON.stringify(users));alert('Registration submitted. In this demo, ask the demo administrator to approve your account.');authMode('login');return}
-let u=users.find(x=>x.email===email&&x.password===pass);if(!u)return alert('Email or password is incorrect.');if(u.role!=='admin'&&!u.approved)return alert('Your registration is awaiting administrator approval.');current=u;document.getElementById('auth').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('bottomNav').classList.remove('hidden');document.getElementById('welcome').textContent='Welcome, '+u.name;document.getElementById('roleText').textContent=u.role==='admin'?'Super Admin':'Registered member';document.getElementById('adminTab').classList.toggle('hidden',u.role!=='admin');document.getElementById('navAdmin').classList.toggle('hidden',u.role!=='admin');document.getElementById('editSelect').innerHTML=assemblies.map(a=>`<option value="${a.number}">${a.number}. ${esc(a.name)}</option>`).join('');save();renderList();showPage('directory')}
+async function submitAuthDemo(){
+ const email=document.getElementById('authEmail').value.trim().toLowerCase();
+ const pass=document.getElementById('authPassword').value;
+ const message=document.getElementById('authMessage');
+ const button=document.getElementById('authSubmit');
+ if(!email||!pass){message.textContent='Please enter your email address and password.';return}
+ button.disabled=true;button.textContent='Please wait...';message.textContent='Connecting securely...';
+ try{
+  if(mode==='register'){
+   const name=document.getElementById('regName').value.trim();
+   if(!name||pass.length<6){message.textContent='Enter your full name and a password of at least 6 characters.';return}
+   const credential=await window.ccAuth.createUserWithEmailAndPassword(email,pass);
+   await window.ccDb.collection('users').doc(credential.user.uid).set({name,email,role:'member',approved:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   await window.ccAuth.signOut();
+   message.textContent='Registration submitted. An administrator must approve your account before you can log in.';
+   authMode('login');return;
+  }
+  const credential=await window.ccAuth.signInWithEmailAndPassword(email,pass);
+  const uid=credential.user.uid;
+  const adminDoc=await window.ccDb.collection('admins').doc(uid).get();
+  let profile, role;
+  if(adminDoc.exists){role='admin';profile={name:email.split('@')[0],email,role,approved:true};}
+  else{
+   const userDoc=await window.ccDb.collection('users').doc(uid).get();
+   if(!userDoc.exists){await window.ccAuth.signOut();message.textContent='Your account is not registered in Church Connect. Please contact the administrator.';return}
+   profile=userDoc.data();role='member';
+   if(profile.approved!==true){await window.ccAuth.signOut();message.textContent='Your registration is awaiting administrator approval.';return}
+  }
+  current={...profile,email,role,uid};
+  document.getElementById('auth').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('bottomNav').classList.remove('hidden');
+  document.getElementById('welcome').textContent='Welcome, '+(profile.name||email);
+  document.getElementById('roleText').textContent=role==='admin'?'Super Admin':'Registered member';
+  document.getElementById('adminTab').classList.toggle('hidden',role!=='admin');
+  document.getElementById('navAdmin').classList.toggle('hidden',role!=='admin');
+  document.getElementById('editSelect').innerHTML=assemblies.map(a=>'<option value="'+a.number+'">'+a.number+'. '+esc(a.name)+'</option>').join('');
+  save();renderList();showPage('directory');
+ }catch(error){
+  console.error('Church Connect login error:',error);
+  const code=error&&error.code;
+  message.textContent=code==='auth/invalid-credential'||code==='auth/wrong-password'||code==='auth/user-not-found'?'Email or password is incorrect.':code==='permission-denied'?'Firebase access is blocked by Firestore security rules. Please contact the administrator.':'Unable to sign in: '+(error.message||'Please try again.');
+ }finally{button.disabled=false;button.textContent=mode==='login'?'Log in':'Create account'}
+}
 function logout(){current=null;document.getElementById('app').classList.add('hidden');document.getElementById('bottomNav').classList.add('hidden');document.getElementById('auth').classList.remove('hidden')}
 function showPage(p){['directory','leadership','profile','admin'].forEach(x=>document.getElementById(x+'Page').classList.toggle('hidden',x!==p));document.querySelectorAll('#mainTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.querySelectorAll('#bottomNav button').forEach((b,i)=>b.classList.toggle('active',['directory','leadership','profile','admin'][i]===p));if(p==='profile')renderProfile();if(p==='leadership')renderLeadership();if(p==='admin'&&current?.role==='admin'){loadEditor();renderLeaderAdmin()}}
 function setupLeadership(){document.getElementById('leaderRole').innerHTML=leadershipRoles.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join('')}
