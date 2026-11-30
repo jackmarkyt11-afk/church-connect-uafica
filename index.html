@@ -92,6 +92,7 @@ let current=null, selected=1, mode='login';
 function save(){localStorage.setItem(KEY,JSON.stringify(assemblies));localStorage.setItem(USERS,JSON.stringify(users));localStorage.setItem(LEADERS,JSON.stringify(leadership));document.getElementById('filled').textContent=assemblies.filter(a=>a.leader.trim()).length}
 function authMode(m){mode=m;document.getElementById('registerFields').classList.toggle('hidden',m!=='register');document.getElementById('loginTab').classList.toggle('active',m==='login');document.getElementById('registerTab').classList.toggle('active',m==='register');document.getElementById('authSubmit').textContent=m==='login'?'Log in':'Create account';document.getElementById('authMessage').textContent=m==='login'?'Log in to access the assembly directory.':'New member accounts require administrator approval in the production app.'}
 function fillAdmin(){document.getElementById('authEmail').value='admin@churchconnect.demo';document.getElementById('authPassword').value='Connect100!'}
+function submitAuth(){return submitAuthDemo();}
 async function submitAuthDemo(){
  const email=document.getElementById('authEmail').value.trim().toLowerCase();
  const pass=document.getElementById('authPassword').value;
