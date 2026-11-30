@@ -15,7 +15,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -27,7 +27,8 @@ jobs:
 
       - name: Create Android project
         run: |
-          mkdir -p app/src/main/java/com/uafica/churchconnect
+          mkdir -p app/src/main/java/com/uafica/churchconnect app/src/main/res/drawable
+          curl -L 'https://raw.githubusercontent.com/jackmarkyt11-afk/church-connect-uafica/main/icon-512.png' -o app/src/main/res/drawable/ic_launcher.png
 
           cat > settings.gradle <<'EOF'
           pluginManagement {
@@ -77,6 +78,7 @@ jobs:
               <application
                   android:theme="@android:style/Theme.Material.Light.NoActionBar"
                   android:label="Church Connect"
+                  android:icon="@drawable/ic_launcher"
                   android:usesCleartextTraffic="false">
                   <activity
                       android:name=".MainActivity"
