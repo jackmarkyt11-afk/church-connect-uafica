@@ -43,7 +43,7 @@ footer{text-align:center;color:#8b968f;font-size:11px;padding:8px}
    <div class="field"><label>PASSWORD</label><input id="authPassword" type="password" placeholder="Password"></div>
    <button class="primary" style="width:100%" id="authSubmit" onclick="submitAuth()">Log in</button>
    <p class="muted" id="authMessage">Register for a member account to browse the directory.</p>
-   <div class="notice">Demo mode: accounts are stored only in this browser. Do not use a real password.</div>
+   <div class="notice">Secure sign-in is provided by Firebase. New member accounts require administrator approval.</div>
    <details><summary class="muted">Demo administrator access</summary><p class="muted">Email: <b>admin@churchconnect.demo</b><br>Password: <b>Connect100!</b></p><button class="secondary smallbtn" onclick="fillAdmin()">Use demo admin</button></details>
   </div>
  </div>
@@ -61,7 +61,7 @@ footer{text-align:center;color:#8b968f;font-size:11px;padding:8px}
   </section>
   <section id="profilePage" class="card hidden"><div id="profileContent"></div></section>
   <section id="adminPage" class="card hidden">
-   <h2>Super Admin panel</h2><div class="notice">This demo admin mode is not protected by a production authentication service.</div>
+   <h2>Super Admin panel</h2><div class="notice">Assembly changes are currently saved on this device. Cloud synchronisation is the next step.</div>
    <div class="field"><label>SELECT ASSEMBLY TO EDIT</label><select id="editSelect" onchange="loadEditor()"></select></div>
    <div id="editor"></div>
    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
@@ -79,7 +79,7 @@ footer{text-align:center;color:#8b968f;font-size:11px;padding:8px}
    <div id="leaderAdminList"></div>
   </section>
  </div>
- <footer>U.A.F.I.C.A. · CHURCH CONNECT · INTERACTIVE DEMO</footer>
+ <footer>U.A.F.I.C.A. · CHURCH CONNECT</footer>
 </main>
 <nav id="bottomNav" class="hidden"><div class="navinner"><button class="active" onclick="showPage('directory')">▦<br>Assemblies</button><button onclick="showPage('leadership')">♙<br>Leaders</button><button onclick="showPage('profile')">◎<br>Profile</button><button id="navAdmin" class="hidden" onclick="showPage('admin')">⚙<br>Admin</button></div></nav>
 <script>
