@@ -162,7 +162,7 @@ window.submitAuth = async function () {
       if (password.length < 6) throw new Error('Your password must be at least 6 characters.');
       const credential = await ccAuth.createUserWithEmailAndPassword(email, password);
       await ccDb.collection('users').doc(credential.user.uid).set({
-        name, email, role: 'member', approved: false,
+        name, email, role: 'member', approved: true,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
       await ccAuth.signOut();
@@ -181,11 +181,6 @@ window.submitAuth = async function () {
         throw new Error('Your member profile was not found. Please register again or contact the Super Admin.');
       }
       const profile = profileSnap.exists ? profileSnap.data() : {};
-      if (!isAdmin && profile.approved !== true) {
-        await ccAuth.signOut();
-        throw new Error('Your account is awaiting Super Admin approval.');
-      }
-
       // Record successful sign-ins without allowing members to change their own role.
       if (profileSnap.exists) {
         try {
@@ -275,9 +270,6 @@ window.ccLoadSuperAdminPanel = async function () {
       } else if (!isSelf && !isAdmin) {
         actions = '<button class="primary smallbtn" onclick="ccPromoteUser(\'' + esc(doc.id) + '\')">Make Admin</button>';
       }
-      if (!isSelf && person.approved !== true && !isAdmin) {
-        actions += ' <button class="secondary smallbtn" onclick="ccApproveMember(\'' + esc(doc.id) + '\')">Approve member</button>';
-      }
       return '<div class="contact" style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap">' +
         '<div style="min-width:180px;flex:1"><b>' + esc(person.name || 'Name not provided') + '</b>' +
         '<div class="muted">' + esc(email) + '</div><span class="pill">' + roleLabel + '</span>' +
@@ -337,15 +329,7 @@ window.ccRemoveAdmin = async function (uid) {
   }
 };
 
-window.ccApproveMember = async function (uid) {
-  if (!current?.isSuperAdmin || !ccCurrentUser) return;
-  try {
-    await ccDb.collection('users').doc(uid).update({ approved: true });
-    await ccLoadSuperAdminPanel();
-  } catch (error) {
-    alert('Could not approve this member: ' + (error.message || 'Check your connection and Firestore rules.'));
-  }
-};
+
 
 async function ccStartAssemblySync() {
   if (window.ccAssemblyUnsubscribe) window.ccAssemblyUnsubscribe();
