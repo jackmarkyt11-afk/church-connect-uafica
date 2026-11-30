@@ -126,4 +126,13 @@ if (!firebase.apps.length) {
 window.ccAuth = firebase.auth();
 window.ccDb = firebase.firestore();
  </script>
+ <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("Church Connect is ready"))
+      .catch(error => console.error(error));
+  });
+}
+ </script>
 </body></html>
