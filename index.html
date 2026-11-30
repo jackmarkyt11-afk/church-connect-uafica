@@ -25,7 +25,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffef;backdrop-filter:
 nav .navinner{width:min(760px,100%);display:flex;gap:7px}nav button{flex:1;background:transparent;color:var(--muted);font-size:12px;padding:8px 4px}nav button.active{background:var(--mint);color:var(--green)}
 .notice{padding:11px;border-radius:11px;background:#fff5dc;color:#75551a;font-size:12px;margin-bottom:12px}.success{background:#e8f5eb;color:#205b35}
 .smallbtn{padding:8px 11px;font-size:12px}.contact{padding:12px;background:#f7f9f7;border-radius:12px;margin:8px 0}.leader-role{padding:12px 0;border-bottom:1px solid var(--line)}.leader-role:last-child{border:0}.leader-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.leader-person{padding:10px;margin-top:8px;background:#f7f9f7;border-radius:12px}.leader-person b{display:block}.leader-person a{color:var(--green);text-decoration:none}.role-count{font-size:11px;color:var(--muted);white-space:nowrap}.admin-form{background:#f5f8f5;padding:12px;border-radius:12px;margin:12px 0}
-footer{text-align:center;color:#8b968f;font-size:11px;padding:8px}
+ .member-row{padding:12px 0;border-bottom:1px solid var(--line)}.member-row:last-child{border:0}.member-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.member-meta{font-size:12px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}.member-actions{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}.member-actions button{padding:7px 10px;font-size:12px}\nfooter{text-align:center;color:#8b968f;font-size:11px;padding:8px}
 </style></head>
 <body>
 <header>
@@ -77,6 +77,17 @@ footer{text-align:center;color:#8b968f;font-size:11px;padding:8px}
     <div class="muted" id="leaderAdminMessage" style="margin-top:8px"></div>
    </div>
    <div id="leaderAdminList"></div>
+   <div id="superAdminTools" class="hidden">
+    <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+    <h2>Super Admin Control Centre</h2>
+    <p class="muted">Only your Super Admin account can appoint or remove administrators.</p>
+    <div class="stats" style="margin:10px 0 14px">
+     <div class="stat" style="background:var(--mint);color:var(--green)"><b id="registeredCount">—</b><span style="color:var(--muted)">Registered accounts</span></div>
+     <div class="stat" style="background:var(--mint);color:var(--green)"><b id="adminCount">—</b><span style="color:var(--muted)">Administrators</span></div>
+    </div>
+    <div class="muted" id="superAdminMessage" style="margin:8px 0">Loading member accounts…</div>
+    <div id="superAdminMemberList"></div>
+   </div>
   </section>
  </div>
  <footer>U.A.F.I.C.A. · CHURCH CONNECT</footer>
@@ -91,8 +102,70 @@ let users=JSON.parse(localStorage.getItem(USERS)||'null')||[{name:'Demo Super Ad
 let current=null, selected=1, mode='login';
 function save(){localStorage.setItem(KEY,JSON.stringify(assemblies));localStorage.setItem(USERS,JSON.stringify(users));localStorage.setItem(LEADERS,JSON.stringify(leadership));document.getElementById('filled').textContent=assemblies.filter(a=>a.leader.trim()).length;ccQueueCloudSave()}
 function ccCloudMessage(message,isError=false){const el=document.getElementById('cloudStatus');if(el){el.textContent=message;el.style.color=isError?'#b42318':'inherit'}}
-function ccQueueCloudSave(){if(!current||current.role!=='admin'||!window.ccDb)return;clearTimeout(window.ccCloudTimer);ccCloudMessage('Cloud sync: waiting to save…');window.ccCloudTimer=setTimeout(async()=>{try{await window.ccDb.collection('churchData').doc('main').set({assemblies,leadership,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:current.uid},{merge:true});ccCloudMessage('Cloud sync: all changes saved.')}catch(e){console.error('Cloud save failed',e);ccCloudMessage('Cloud sync failed: '+(e.code||e.message||'check Firestore rules'),true)}},700)}
-async function ccLoadCloudData(){try{ccCloudMessage('Cloud sync: checking Firebase…');const ref=window.ccDb.collection('churchData').doc('main');const snap=await ref.get();if(snap.exists){const data=snap.data()||{};if(Array.isArray(data.assemblies))assemblies=data.assemblies;if(data.leadership&&typeof data.leadership==='object')leadership=data.leadership;localStorage.setItem(KEY,JSON.stringify(assemblies));localStorage.setItem(LEADERS,JSON.stringify(leadership));ccCloudMessage('Cloud sync: latest church data loaded.');}else if(current&&current.role==='admin'){await ref.set({assemblies,leadership,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:current.uid});ccCloudMessage('Cloud sync: existing device data uploaded to Firebase.');}else{ccCloudMessage('Cloud data has not been set up by an administrator yet.',true)}}catch(e){console.error('Cloud load failed',e);ccCloudMessage('Cloud sync unavailable: '+(e.code||e.message||'check Firestore rules'),true)}}
+function ccHasAdminAccess(){return !!current&&(current.role==='admin'||current.role==='super_admin')}
+function ccIsSuperAdmin(){return !!current&&current.role==='super_admin'&&String(current.email||'').toLowerCase()==='jackmarkyt11@gmail.com'}
+async function ccRecordLogin(uid,email){const ref=window.ccDb.collection('loginActivity').doc(uid);await ref.set({email,lastLoginAt:firebase.firestore.FieldValue.serverTimestamp(),loginCount:firebase.firestore.FieldValue.increment(1)},{merge:true})}
+async function ccLoadSuperAdminData(){
+ if(!ccIsSuperAdmin())return;
+ const message=document.getElementById('superAdminMessage');
+ const list=document.getElementById('superAdminMemberList');
+ message.textContent='Loading registered accounts…';
+ try{
+  const results=await Promise.all([
+   window.ccDb.collection('users').get(),
+   window.ccDb.collection('admins').get(),
+   window.ccDb.collection('loginActivity').get()
+  ]);
+  const usersSnap=results[0],adminsSnap=results[1],activitySnap=results[2];
+  const adminIds=new Set(adminsSnap.docs.map(d=>d.id));
+  const activityById=new Map(activitySnap.docs.map(d=>[d.id,d.data()]));
+  document.getElementById('registeredCount').textContent=usersSnap.size;
+  document.getElementById('adminCount').textContent=adminsSnap.size+1;
+  const rows=usersSnap.docs.map(doc=>{
+   const p=doc.data()||{},email=String(p.email||'').toLowerCase();
+   const role=email==='jackmarkyt11@gmail.com'?'super_admin':adminIds.has(doc.id)?'admin':'member';
+   const activity=activityById.get(doc.id)||{};
+   const last=activity.lastLoginAt&&activity.lastLoginAt.toDate?activity.lastLoginAt.toDate().toLocaleString():'Not recorded yet';
+   const count=Number(activity.loginCount||0);
+   let action='';
+   if(role==='member')action='<button class="primary smallbtn" onclick="ccSetAdmin(\''+doc.id+'\',true)">Make Admin</button>';
+   else if(role==='admin')action='<button class="outline smallbtn" onclick="ccSetAdmin(\''+doc.id+'\',false)">Remove Admin</button>';
+   return '<div class="member-row"><div class="member-top"><div><b>'+esc(p.name||email||'Unnamed member')+'</b><div class="member-meta">'+esc(email)+'</div></div><span class="pill">'+(role==='super_admin'?'SUPER ADMIN':role.toUpperCase())+'</span></div><div class="member-meta">Logins recorded: '+count+' · Last login: '+esc(last)+'</div><div class="member-actions">'+action+'</div></div>';
+  });
+  list.innerHTML=rows.join('')||'<p class="muted">No registered member profiles found.</p>';
+  message.textContent='Showing '+usersSnap.size+' registered accounts. Login activity is recorded from the time this feature is enabled.';
+ }catch(error){
+  console.error('Super Admin member list error:',error);
+  message.textContent='Could not load member accounts. Check that the updated Firestore rules have been published ('+(error.code||error.message)+').';
+ }
+}
+window.ccSetAdmin=async function(uid,makeAdmin){
+ if(!ccIsSuperAdmin()||uid===current.uid)return;
+ const buttonMessage=document.getElementById('superAdminMessage');
+ try{
+  const userRef=window.ccDb.collection('users').doc(uid);
+  const adminRef=window.ccDb.collection('admins').doc(uid);
+  const userSnap=await userRef.get();
+  if(!userSnap.exists)throw new Error('Member profile not found.');
+  const profile=userSnap.data()||{};
+  const batch=window.ccDb.batch();
+  if(makeAdmin){
+   batch.set(adminRef,{uid,email:profile.email||'',name:profile.name||'',role:'admin',createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:current.uid});
+   batch.set(userRef,{role:'admin',approved:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  }else{
+   batch.delete(adminRef);
+   batch.set(userRef,{role:'member',approved:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  }
+  await batch.commit();
+  buttonMessage.textContent=makeAdmin?'Administrator appointed successfully.':'Administrator privileges removed.';
+  await ccLoadSuperAdminData();
+ }catch(error){
+  console.error('Admin role update failed:',error);
+  buttonMessage.textContent='Could not update administrator access: '+(error.code||error.message);
+ }
+};
+function ccQueueCloudSave(){if(!ccHasAdminAccess()||!window.ccDb)return;clearTimeout(window.ccCloudTimer);ccCloudMessage('Cloud sync: waiting to save…');window.ccCloudTimer=setTimeout(async()=>{try{await window.ccDb.collection('churchData').doc('main').set({assemblies,leadership,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:current.uid},{merge:true});ccCloudMessage('Cloud sync: all changes saved.')}catch(e){console.error('Cloud save failed',e);ccCloudMessage('Cloud sync failed: '+(e.code||e.message||'check Firestore rules'),true)}},700)}
+async function ccLoadCloudData(){try{ccCloudMessage('Cloud sync: checking Firebase…');const ref=window.ccDb.collection('churchData').doc('main');const snap=await ref.get();if(snap.exists){const data=snap.data()||{};if(Array.isArray(data.assemblies))assemblies=data.assemblies;if(data.leadership&&typeof data.leadership==='object')leadership=data.leadership;localStorage.setItem(KEY,JSON.stringify(assemblies));localStorage.setItem(LEADERS,JSON.stringify(leadership));ccCloudMessage('Cloud sync: latest church data loaded.');}else if(ccHasAdminAccess()){await ref.set({assemblies,leadership,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:current.uid});ccCloudMessage('Cloud sync: existing device data uploaded to Firebase.');}else{ccCloudMessage('Cloud data has not been set up by an administrator yet.',true)}}catch(e){console.error('Cloud load failed',e);ccCloudMessage('Cloud sync unavailable: '+(e.code||e.message||'check Firestore rules'),true)}}
 function authMode(m){mode=m;document.getElementById('registerFields').classList.toggle('hidden',m!=='register');document.getElementById('loginTab').classList.toggle('active',m==='login');document.getElementById('registerTab').classList.toggle('active',m==='register');document.getElementById('authSubmit').textContent=m==='login'?'Log in':'Create account';document.getElementById('authMessage').textContent=m==='login'?'Log in to access the assembly directory.':'Create an account to access the church directory immediately.'}
 function fillAdmin(){document.getElementById('authEmail').value='admin@churchconnect.demo';document.getElementById('authPassword').value='Connect100!'}
 function submitAuth(){return submitAuthDemo();}
@@ -116,24 +189,26 @@ async function submitAuthDemo(){
   const credential=await window.ccAuth.signInWithEmailAndPassword(email,pass);
   const uid=credential.user.uid;
   const adminDoc=await window.ccDb.collection('admins').doc(uid).get();
-  let profile, role;
-  if(adminDoc.exists){role='admin';profile={name:email.split('@')[0],email,role,approved:true};}
-  else{
-   const userDoc=await window.ccDb.collection('users').doc(uid).get();
-   if(!userDoc.exists){await window.ccAuth.signOut();message.textContent='Your account is not registered in Church Connect. Please contact the administrator.';return}
-   profile=userDoc.data();role='member';
-  }
+  const userDoc=await window.ccDb.collection('users').doc(uid).get();
+  const isSuperAdmin=email==='jackmarkyt11@gmail.com';
+  if(!userDoc.exists&&!adminDoc.exists&&!isSuperAdmin){await window.ccAuth.signOut();message.textContent='Your account is not registered in Church Connect. Please contact the administrator.';return}
+  const profile=userDoc.exists?userDoc.data():{name:email.split('@')[0],email};
+  const role=isSuperAdmin?'super_admin':adminDoc.exists?'admin':'member';
   current={...profile,email,role,uid};
+  try{await ccRecordLogin(uid,email)}catch(activityError){console.warn('Login activity could not be recorded yet:',activityError)}
   await ccLoadCloudData();
   document.getElementById('auth').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('bottomNav').classList.remove('hidden');
   document.getElementById('welcome').textContent='Welcome, '+(profile.name||email);
-  document.getElementById('roleText').textContent=role==='admin'?'Super Admin':'Registered member';
-  document.getElementById('adminTab').classList.toggle('hidden',role!=='admin');
-  document.getElementById('navAdmin').classList.toggle('hidden',role!=='admin');
+  document.getElementById('roleText').textContent=role==='super_admin'?'SUPER ADMIN':role==='admin'?'ADMIN':'CHURCH MEMBER';
+  const hasAdminAccess=role==='admin'||role==='super_admin';
+  document.getElementById('adminTab').classList.toggle('hidden',!hasAdminAccess);
+  document.getElementById('navAdmin').classList.toggle('hidden',!hasAdminAccess);
+  document.getElementById('superAdminTools').classList.toggle('hidden',role!=='super_admin');
   document.getElementById('editSelect').innerHTML=assemblies.map(a=>'<option value="'+a.number+'">'+a.number+'. '+esc(a.name)+'</option>').join('');
   save();renderList();showPage('directory');
+  if(role==='super_admin')await ccLoadSuperAdminData();
  }catch(error){
   console.error('Church Connect login error:',error);
   const code=error&&error.code;
@@ -141,17 +216,17 @@ async function submitAuthDemo(){
  }finally{button.disabled=false;button.textContent=mode==='login'?'Log in':'Create account'}
 }
 function logout(){current=null;document.getElementById('app').classList.add('hidden');document.getElementById('bottomNav').classList.add('hidden');document.getElementById('auth').classList.remove('hidden')}
-function showPage(p){['directory','leadership','profile','admin'].forEach(x=>document.getElementById(x+'Page').classList.toggle('hidden',x!==p));document.querySelectorAll('#mainTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.querySelectorAll('#bottomNav button').forEach((b,i)=>b.classList.toggle('active',['directory','leadership','profile','admin'][i]===p));if(p==='profile')renderProfile();if(p==='leadership')renderLeadership();if(p==='admin'&&current?.role==='admin'){loadEditor();renderLeaderAdmin()}}
+function showPage(p){if(p==='admin'&&!ccHasAdminAccess())p='directory';['directory','leadership','profile','admin'].forEach(x=>document.getElementById(x+'Page').classList.toggle('hidden',x!==p));document.querySelectorAll('#mainTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.querySelectorAll('#bottomNav button').forEach((b,i)=>b.classList.toggle('active',['directory','leadership','profile','admin'][i]===p));if(p==='profile')renderProfile();if(p==='leadership')renderLeadership();if(p==='admin'&&ccHasAdminAccess()){loadEditor();renderLeaderAdmin();if(ccIsSuperAdmin())ccLoadSuperAdminData()}}
 function setupLeadership(){document.getElementById('leaderRole').innerHTML=leadershipRoles.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join('')}
 function renderLeadership(){let q=(document.getElementById('leaderSearch')?.value||'').toLowerCase(), total=0;let html=leadershipRoles.map(role=>{let people=leadership[role]||[];total+=people.length;let filtered=people.filter(p=>(role+' '+p.name+' '+p.phone+' '+p.email+' '+p.location).toLowerCase().includes(q));if(q&&!filtered.length)return '';return `<div class="leader-role"><div class="leader-head"><b>${esc(role)}</b><span class="role-count">${people.length}/50 people</span></div>${filtered.length?filtered.map(p=>`<div class="leader-person"><b>${esc(p.name)}</b>${p.phone?`<div><a href="tel:${esc(p.phone)}">☎ ${esc(p.phone)}</a></div>`:''}${p.email?`<div><a href="mailto:${esc(p.email)}">${esc(p.email)}</a></div>`:''}${p.location?`<div class="muted">${esc(p.location)}</div>`:''}</div>`).join(''):(q?'':'<div class="muted" style="margin-top:7px">No names added yet.</div>')}</div>`}).join('');document.getElementById('leaderSummary').textContent=`${total} people listed across ${leadershipRoles.length} positions · capacity ${leadershipRoles.length*50}`;document.getElementById('leadershipList').innerHTML=html||'<p class="muted">No matching leaders found.</p>'}
-function addLeader(){if(current?.role!=='admin'){alert('Only the Super Admin can manage this directory.');return}let role=document.getElementById('leaderRole').value,name=document.getElementById('leaderName').value.trim(),phone=document.getElementById('leaderPhone').value.trim(),email=document.getElementById('leaderEmail').value.trim(),location=document.getElementById('leaderLocation').value.trim();if(!name||!phone){document.getElementById('leaderAdminMessage').textContent='Please enter the person’s full name and phone number.';return}if((leadership[role]||[]).length>=50){document.getElementById('leaderAdminMessage').textContent=`${role} already has 50 people. This position is full.`;return}leadership[role].push({id:Date.now().toString(),name,phone,email,location});save();document.getElementById('leaderName').value='';document.getElementById('leaderPhone').value='';document.getElementById('leaderEmail').value='';document.getElementById('leaderLocation').value='';document.getElementById('leaderAdminMessage').textContent=`${name} added under ${role}.`;renderLeaderAdmin();renderLeadership()}
-function deleteLeader(role,id){if(current?.role!=='admin')return;if(!confirm('Remove this person from the church directory?'))return;leadership[role]=leadership[role].filter(p=>p.id!==id);save();renderLeaderAdmin();renderLeadership()}
-function renderLeaderAdmin(){if(current?.role!=='admin')return;document.getElementById('leaderAdminList').innerHTML=leadershipRoles.map(role=>`<div class="leader-role"><div class="leader-head"><b>${esc(role)}</b><span class="role-count">${leadership[role].length}/50</span></div>${leadership[role].map(p=>`<div class="leader-person"><div class="leader-head"><div><b>${esc(p.name)}</b><span class="muted">${esc(p.phone)}</span></div><button class="outline smallbtn" onclick="deleteLeader('${esc(role)}','${esc(p.id)}')">Remove</button></div></div>`).join('')||'<div class="muted">No entries yet.</div>'}</div>`).join('')}
+function addLeader(){if(!ccHasAdminAccess()){alert('Only the Super Admin can manage this directory.');return}let role=document.getElementById('leaderRole').value,name=document.getElementById('leaderName').value.trim(),phone=document.getElementById('leaderPhone').value.trim(),email=document.getElementById('leaderEmail').value.trim(),location=document.getElementById('leaderLocation').value.trim();if(!name||!phone){document.getElementById('leaderAdminMessage').textContent='Please enter the person’s full name and phone number.';return}if((leadership[role]||[]).length>=50){document.getElementById('leaderAdminMessage').textContent=`${role} already has 50 people. This position is full.`;return}leadership[role].push({id:Date.now().toString(),name,phone,email,location});save();document.getElementById('leaderName').value='';document.getElementById('leaderPhone').value='';document.getElementById('leaderEmail').value='';document.getElementById('leaderLocation').value='';document.getElementById('leaderAdminMessage').textContent=`${name} added under ${role}.`;renderLeaderAdmin();renderLeadership()}
+function deleteLeader(role,id){if(!ccHasAdminAccess())return;if(!confirm('Remove this person from the church directory?'))return;leadership[role]=leadership[role].filter(p=>p.id!==id);save();renderLeaderAdmin();renderLeadership()}
+function renderLeaderAdmin(){if(!ccHasAdminAccess())return;document.getElementById('leaderAdminList').innerHTML=leadershipRoles.map(role=>`<div class="leader-role"><div class="leader-head"><b>${esc(role)}</b><span class="role-count">${leadership[role].length}/50</span></div>${leadership[role].map(p=>`<div class="leader-person"><div class="leader-head"><div><b>${esc(p.name)}</b><span class="muted">${esc(p.phone)}</span></div><button class="outline smallbtn" onclick="deleteLeader('${esc(role)}','${esc(p.id)}')">Remove</button></div></div>`).join('')||'<div class="muted">No entries yet.</div>'}</div>`).join('')}
 function renderList(){let q=(document.getElementById('search')?.value||'').toLowerCase();let items=assemblies.filter(a=>(a.name+' '+a.district+' '+a.location+' '+a.leader).toLowerCase().includes(q));document.getElementById('resultCount').textContent=`Showing ${items.length} of 100 assemblies`;document.getElementById('list').innerHTML=items.map(a=>`<div class="assembly" onclick="selectAssembly(${a.number})"><div class="num">${String(a.number).padStart(2,'0')}</div><div class="assembly-info"><b>${esc(a.name)}</b><small>${esc(a.district||'District not added')} · ${esc(a.leader||'Leader not added')}</small></div><span class="arrow">›</span></div>`).join('')||'<p class="muted">No assemblies found.</p>'}
 function selectAssembly(n){selected=n;showPage('profile')}
 function renderProfile(){let a=assemblies[selected-1];document.getElementById('profileContent').innerHTML=`<span class="pill">ASSEMBLY ${a.number} OF 100</span><h2 style="margin-top:12px">${esc(a.name)}</h2><p class="muted">${esc(a.district||'District not provided')} · ${esc(a.location||'Location not provided')}</p><div class="contact"><b>Assembly leader</b><p>${esc(a.leader||'Not yet registered')}</p><p>${a.phone?`☎ ${esc(a.phone)}`:'Phone not provided'}</p></div><div class="contact"><b>Assistant leader</b><p>${esc(a.assistant||'Not yet registered')}</p><p>${a.assistantPhone?`☎ ${esc(a.assistantPhone)}`:'Phone not provided'}</p></div><p class="muted">Email: ${esc(a.email||'Not provided')}</p><div class="row"><button class="outline" ${selected===1?'disabled':''} onclick="selected--;renderProfile()">Previous</button><button class="primary" ${selected===100?'disabled':''} onclick="selected++;renderProfile()">Next assembly</button></div>`}
 function loadEditor(){let n=Number(document.getElementById('editSelect').value||1);selected=n;let a=assemblies[n-1];let fields=[['name','Assembly name'],['district','Province / District'],['location','Physical location'],['leader',"Leader's full name"],['phone',"Leader's phone number"],['assistant',"Assistant leader's name"],['assistantPhone',"Assistant's phone number"],['email','Email address']];document.getElementById('editor').innerHTML=fields.map(([k,l])=>`<div class="field"><label>${l.toUpperCase()}</label><input data-field="${k}" value="${esc(a[k])}" placeholder="${l}"></div>`).join('')+`<button class="primary" style="width:100%" onclick="saveEditor()">Save assembly details</button>`}
-function saveEditor(){let n=Number(document.getElementById('editSelect').value);document.querySelectorAll('#editor input').forEach(i=>assemblies[n-1][i.dataset.field]=i.value.trim());save();renderList();alert('Assembly details saved on this device.')}
+function saveEditor(){if(!ccHasAdminAccess()){alert('Administrator access required.');return}let n=Number(document.getElementById('editSelect').value);document.querySelectorAll('#editor input').forEach(i=>assemblies[n-1][i.dataset.field]=i.value.trim());save();renderList();alert('Assembly details saved on this device.')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 setupLeadership();save();
 </script>
