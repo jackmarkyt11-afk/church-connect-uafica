@@ -43,7 +43,7 @@ footer{text-align:center;color:#8b968f;font-size:11px;padding:8px}
    <div class="field"><label>PASSWORD</label><input id="authPassword" type="password" placeholder="Password"></div>
    <button class="primary" style="width:100%" id="authSubmit" onclick="submitAuth()">Log in</button>
    <p class="muted" id="authMessage">Register for a member account to browse the directory.</p>
-   <div class="notice">Secure sign-in is provided by Firebase. New member accounts require administrator approval.</div>
+   <div class="notice">Secure sign-in is provided by Firebase. Members can access the directory immediately after registering.</div>
    <details><summary class="muted">Demo administrator access</summary><p class="muted">Email: <b>admin@churchconnect.demo</b><br>Password: <b>Connect100!</b></p><button class="secondary smallbtn" onclick="fillAdmin()">Use demo admin</button></details>
   </div>
  </div>
@@ -93,7 +93,7 @@ function save(){localStorage.setItem(KEY,JSON.stringify(assemblies));localStorag
 function ccCloudMessage(message,isError=false){const el=document.getElementById('cloudStatus');if(el){el.textContent=message;el.style.color=isError?'#b42318':'inherit'}}
 function ccQueueCloudSave(){if(!current||current.role!=='admin'||!window.ccDb)return;clearTimeout(window.ccCloudTimer);ccCloudMessage('Cloud sync: waiting to save…');window.ccCloudTimer=setTimeout(async()=>{try{await window.ccDb.collection('churchData').doc('main').set({assemblies,leadership,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:current.uid},{merge:true});ccCloudMessage('Cloud sync: all changes saved.')}catch(e){console.error('Cloud save failed',e);ccCloudMessage('Cloud sync failed: '+(e.code||e.message||'check Firestore rules'),true)}},700)}
 async function ccLoadCloudData(){try{ccCloudMessage('Cloud sync: checking Firebase…');const ref=window.ccDb.collection('churchData').doc('main');const snap=await ref.get();if(snap.exists){const data=snap.data()||{};if(Array.isArray(data.assemblies))assemblies=data.assemblies;if(data.leadership&&typeof data.leadership==='object')leadership=data.leadership;localStorage.setItem(KEY,JSON.stringify(assemblies));localStorage.setItem(LEADERS,JSON.stringify(leadership));ccCloudMessage('Cloud sync: latest church data loaded.');}else if(current&&current.role==='admin'){await ref.set({assemblies,leadership,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:current.uid});ccCloudMessage('Cloud sync: existing device data uploaded to Firebase.');}else{ccCloudMessage('Cloud data has not been set up by an administrator yet.',true)}}catch(e){console.error('Cloud load failed',e);ccCloudMessage('Cloud sync unavailable: '+(e.code||e.message||'check Firestore rules'),true)}}
-function authMode(m){mode=m;document.getElementById('registerFields').classList.toggle('hidden',m!=='register');document.getElementById('loginTab').classList.toggle('active',m==='login');document.getElementById('registerTab').classList.toggle('active',m==='register');document.getElementById('authSubmit').textContent=m==='login'?'Log in':'Create account';document.getElementById('authMessage').textContent=m==='login'?'Log in to access the assembly directory.':'New member accounts require administrator approval in the production app.'}
+function authMode(m){mode=m;document.getElementById('registerFields').classList.toggle('hidden',m!=='register');document.getElementById('loginTab').classList.toggle('active',m==='login');document.getElementById('registerTab').classList.toggle('active',m==='register');document.getElementById('authSubmit').textContent=m==='login'?'Log in':'Create account';document.getElementById('authMessage').textContent=m==='login'?'Log in to access the assembly directory.':'Create an account to access the church directory immediately.'}
 function fillAdmin(){document.getElementById('authEmail').value='admin@churchconnect.demo';document.getElementById('authPassword').value='Connect100!'}
 function submitAuth(){return submitAuthDemo();}
 async function submitAuthDemo(){
@@ -110,7 +110,7 @@ async function submitAuthDemo(){
    const credential=await window.ccAuth.createUserWithEmailAndPassword(email,pass);
    await window.ccDb.collection('users').doc(credential.user.uid).set({name,email,role:'member',approved:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
    await window.ccAuth.signOut();
-   message.textContent='Registration submitted. An administrator must approve your account before you can log in.';
+   message.textContent='Registration successful. You can now log in with your email and password.';
    authMode('login');return;
   }
   const credential=await window.ccAuth.signInWithEmailAndPassword(email,pass);
@@ -122,7 +122,6 @@ async function submitAuthDemo(){
    const userDoc=await window.ccDb.collection('users').doc(uid).get();
    if(!userDoc.exists){await window.ccAuth.signOut();message.textContent='Your account is not registered in Church Connect. Please contact the administrator.';return}
    profile=userDoc.data();role='member';
-   if(profile.approved!==true){await window.ccAuth.signOut();message.textContent='Your registration is awaiting administrator approval.';return}
   }
   current={...profile,email,role,uid};
   await ccLoadCloudData();
