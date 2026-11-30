@@ -106,5 +106,9 @@ function renderProfile(){let a=assemblies[selected-1];document.getElementById('p
 function loadEditor(){let n=Number(document.getElementById('editSelect').value||1);selected=n;let a=assemblies[n-1];let fields=[['name','Assembly name'],['district','Province / District'],['location','Physical location'],['leader',"Leader's full name"],['phone',"Leader's phone number"],['assistant',"Assistant leader's name"],['assistantPhone',"Assistant's phone number"],['email','Email address']];document.getElementById('editor').innerHTML=fields.map(([k,l])=>`<div class="field"><label>${l.toUpperCase()}</label><input data-field="${k}" value="${esc(a[k])}" placeholder="${l}"></div>`).join('')+`<button class="primary" style="width:100%" onclick="saveEditor()">Save assembly details</button>`}
 function saveEditor(){let n=Number(document.getElementById('editSelect').value);document.querySelectorAll('#editor input').forEach(i=>assemblies[n-1][i.dataset.field]=i.value.trim());save();renderList();alert('Assembly details saved on this device.')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-setupLeadership();save();
-</script></body></html>
+setupLeadershi
+ <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>p();save();
+</script>
+</body></html>
