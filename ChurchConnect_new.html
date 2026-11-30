@@ -59,7 +59,17 @@ footer{text-align:center;color:#8b968f;font-size:11px;padding:8px}
   </section>
   <section id="profilePage" class="card hidden"><div id="profileContent"></div></section>
   <section id="adminPage" class="card hidden">
-   <h2>Super Admin panel</h2><div class="notice">This demo admin mode is not protected by a production authentication service.</div>
+   <h2>Administration</h2><div class="notice">Administrative tools are available according to your assigned permissions.</div>
+   <div id="superAdminPanel" class="card hidden" style="margin:14px 0;padding:14px;border:1px solid var(--green)">
+    <h2>Super Admin Control Centre</h2>
+    <div class="row" style="margin:10px 0">
+     <div class="contact"><b id="ccMemberCount">0</b><div class="muted">Registered accounts</div></div>
+     <div class="contact"><b id="ccAdminCount">1</b><div class="muted">Administrators</div></div>
+    </div>
+    <p class="muted">Review registered members, check login activity, and appoint or remove administrators. Only the Super Admin can change administrator access.</p>
+    <div id="ccSuperAdminMessage" class="muted" style="margin:8px 0"></div>
+    <div id="ccSuperAdminMembers"></div>
+   </div>
    <div class="field"><label>SELECT ASSEMBLY TO EDIT</label><select id="editSelect" onchange="loadEditor()"></select></div>
    <div id="editor"></div>
    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
@@ -164,7 +174,8 @@ window.submitAuth = async function () {
       const uid = credential.user.uid;
       const adminSnap = await ccDb.collection('admins').doc(uid).get();
       const profileSnap = await ccDb.collection('users').doc(uid).get();
-      const isAdmin = adminSnap.exists;
+      const isSuperAdmin = (credential.user.email || '').toLowerCase() === 'jackmarkyt11@gmail.com';
+      const isAdmin = adminSnap.exists || isSuperAdmin;
       if (!profileSnap.exists && !isAdmin) {
         await ccAuth.signOut();
         throw new Error('Your member profile was not found. Please register again or contact the Super Admin.');
@@ -174,23 +185,47 @@ window.submitAuth = async function () {
         await ccAuth.signOut();
         throw new Error('Your account is awaiting Super Admin approval.');
       }
+
+      // Record successful sign-ins without allowing members to change their own role.
+      if (profileSnap.exists) {
+        try {
+          const userRef = ccDb.collection('users').doc(uid);
+          await ccDb.runTransaction(async transaction => {
+            const freshProfile = await transaction.get(userRef);
+            if (!freshProfile.exists) return;
+            const freshData = freshProfile.data();
+            transaction.update(userRef, {
+              lastLoginAt: firebase.firestore.FieldValue.serverTimestamp(),
+              loginCount: Number(freshData.loginCount || 0) + 1
+            });
+          });
+        } catch (activityError) {
+          console.warn('Login activity could not be recorded yet:', activityError);
+        }
+      }
+
       ccCurrentUser = credential.user;
       current = {
         name: profile.name || credential.user.email,
         email: credential.user.email,
         role: isAdmin ? 'admin' : 'member',
+        isSuperAdmin,
         approved: true
       };
       document.getElementById('auth').classList.add('hidden');
       document.getElementById('app').classList.remove('hidden');
       document.getElementById('bottomNav').classList.remove('hidden');
       document.getElementById('welcome').textContent = 'Welcome, ' + current.name;
-      document.getElementById('roleText').textContent = isAdmin ? 'Super Admin' : 'Church Member';
+      document.getElementById('roleText').textContent = isSuperAdmin ? 'SUPER ADMIN' : isAdmin ? 'ADMIN' : 'CHURCH MEMBER';
       ['adminTab','navAdmin'].forEach(id => document.getElementById(id).classList.toggle('hidden', !isAdmin));
-      document.getElementById('adminPage').querySelector('.notice').textContent = 'Super Admin access is verified by Firebase.';
+      document.getElementById('adminPage').querySelector('.notice').textContent = isSuperAdmin
+        ? 'Super Admin access is verified. You control administrator appointments.'
+        : 'Administrator access is verified. Super Admin controls are not available to this account.';
+      document.getElementById('superAdminPanel').classList.toggle('hidden', !isSuperAdmin);
       document.getElementById('filled').textContent = assemblies.filter(a => a.leader && a.leader.trim()).length;
       await ccStartLeadershipSync();
       ccStartAssemblySync();
+      if (isSuperAdmin) await ccLoadSuperAdminPanel();
       renderList();
       showPage('directory');
     }
@@ -199,6 +234,116 @@ window.submitAuth = async function () {
   } finally {
     button.disabled = false;
     button.textContent = mode === 'login' ? 'Log in' : 'Create account';
+  }
+};
+
+window.ccLoadSuperAdminPanel = async function () {
+  if (!current?.isSuperAdmin || !ccCurrentUser) return;
+  const message = document.getElementById('ccSuperAdminMessage');
+  const list = document.getElementById('ccSuperAdminMembers');
+  message.textContent = 'Loading registered accounts…';
+  try {
+    const [usersSnap, adminsSnap] = await Promise.all([
+      ccDb.collection('users').get(),
+      ccDb.collection('admins').get()
+    ]);
+    const adminIds = new Set(adminsSnap.docs.map(doc => doc.id));
+    const adminTotal = adminsSnap.size + (adminIds.has(ccCurrentUser.uid) ? 0 : 1);
+    document.getElementById('ccMemberCount').textContent = usersSnap.size;
+    document.getElementById('ccAdminCount').textContent = adminTotal;
+    const people = usersSnap.docs.slice().sort((a,b) =>
+      String(a.data().name || a.data().email || '').localeCompare(String(b.data().name || b.data().email || ''))
+    );
+    if (!people.length) {
+      list.innerHTML = '<p class="muted">No registered accounts were found.</p>';
+      message.textContent = 'Account list updated.';
+      return;
+    }
+    list.innerHTML = people.map(doc => {
+      const person = doc.data();
+      const email = String(person.email || '');
+      const isSelf = email.toLowerCase() === 'jackmarkyt11@gmail.com';
+      const isAdmin = isSelf || adminIds.has(doc.id);
+      const roleLabel = isSelf ? 'SUPER ADMIN' : isAdmin ? 'ADMIN' : 'MEMBER';
+      const lastLogin = person.lastLoginAt && person.lastLoginAt.toDate
+        ? person.lastLoginAt.toDate().toLocaleString()
+        : 'No login recorded yet';
+      const loginCount = Number(person.loginCount || 0);
+      let actions = '';
+      if (!isSelf && isAdmin) {
+        actions = '<button class="outline smallbtn" onclick="ccRemoveAdmin(\'' + esc(doc.id) + '\')">Remove Admin</button>';
+      } else if (!isSelf && !isAdmin) {
+        actions = '<button class="primary smallbtn" onclick="ccPromoteUser(\'' + esc(doc.id) + '\')">Make Admin</button>';
+      }
+      if (!isSelf && person.approved !== true && !isAdmin) {
+        actions += ' <button class="secondary smallbtn" onclick="ccApproveMember(\'' + esc(doc.id) + '\')">Approve member</button>';
+      }
+      return '<div class="contact" style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap">' +
+        '<div style="min-width:180px;flex:1"><b>' + esc(person.name || 'Name not provided') + '</b>' +
+        '<div class="muted">' + esc(email) + '</div><span class="pill">' + roleLabel + '</span>' +
+        '<div class="muted" style="margin-top:5px">Logins: ' + loginCount + ' · Last login: ' + esc(lastLogin) + '</div></div>' +
+        '<div>' + actions + '</div></div>';
+    }).join('');
+    message.textContent = 'Showing ' + usersSnap.size + ' registered account(s).';
+  } catch (error) {
+    console.error('Super Admin panel error:', error);
+    message.textContent = 'Could not load accounts. Check Firestore rules and your connection.';
+  }
+};
+
+window.ccPromoteUser = async function (uid) {
+  if (!current?.isSuperAdmin || !ccCurrentUser || uid === ccCurrentUser.uid) return;
+  if (!confirm('Appoint this member as an Admin?')) return;
+  try {
+    const userRef = ccDb.collection('users').doc(uid);
+    const snap = await userRef.get();
+    if (!snap.exists) throw new Error('Member profile not found.');
+    const person = snap.data();
+    if (String(person.email || '').toLowerCase() === 'jackmarkyt11@gmail.com') return;
+    const batch = ccDb.batch();
+    batch.set(ccDb.collection('admins').doc(uid), {
+      name: person.name || '',
+      email: person.email || '',
+      appointedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      appointedBy: ccCurrentUser.uid
+    });
+    batch.update(userRef, {
+      role: 'admin',
+      approved: true
+    });
+    await batch.commit();
+    await ccLoadSuperAdminPanel();
+  } catch (error) {
+    alert('Could not appoint this Admin: ' + (error.message || 'Check your connection and Firestore rules.'));
+  }
+};
+
+window.ccRemoveAdmin = async function (uid) {
+  if (!current?.isSuperAdmin || !ccCurrentUser || uid === ccCurrentUser.uid) return;
+  if (!confirm('Remove this person’s Admin access? They will remain a church member.')) return;
+  try {
+    const userRef = ccDb.collection('users').doc(uid);
+    const snap = await userRef.get();
+    if (snap.exists && String(snap.data().email || '').toLowerCase() === 'jackmarkyt11@gmail.com') {
+      throw new Error('The Super Admin account is protected.');
+    }
+    const batch = ccDb.batch();
+    batch.delete(ccDb.collection('admins').doc(uid));
+    if (snap.exists) batch.update(userRef, { role: 'member' });
+    await batch.commit();
+    await ccLoadSuperAdminPanel();
+  } catch (error) {
+    alert('Could not remove Admin access: ' + (error.message || 'Check your connection and Firestore rules.'));
+  }
+};
+
+window.ccApproveMember = async function (uid) {
+  if (!current?.isSuperAdmin || !ccCurrentUser) return;
+  try {
+    await ccDb.collection('users').doc(uid).update({ approved: true });
+    await ccLoadSuperAdminPanel();
+  } catch (error) {
+    alert('Could not approve this member: ' + (error.message || 'Check your connection and Firestore rules.'));
   }
 };
 
