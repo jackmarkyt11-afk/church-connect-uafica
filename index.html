@@ -25,7 +25,8 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffef;backdrop-filter:
 nav .navinner{width:min(760px,100%);display:flex;gap:7px}nav button{flex:1;background:transparent;color:var(--muted);font-size:12px;padding:8px 4px}nav button.active{background:var(--mint);color:var(--green)}
 .notice{padding:11px;border-radius:11px;background:#fff5dc;color:#75551a;font-size:12px;margin-bottom:12px}.success{background:#e8f5eb;color:#205b35}
 .smallbtn{padding:8px 11px;font-size:12px}.contact{padding:12px;background:#f7f9f7;border-radius:12px;margin:8px 0}.leader-role{padding:12px 0;border-bottom:1px solid var(--line)}.leader-role:last-child{border:0}.leader-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.leader-person{padding:10px;margin-top:8px;background:#f7f9f7;border-radius:12px}.leader-person b{display:block}.leader-person a{color:var(--green);text-decoration:none}.role-count{font-size:11px;color:var(--muted);white-space:nowrap}.admin-form{background:#f5f8f5;padding:12px;border-radius:12px;margin:12px 0}
- .member-row{padding:12px 0;border-bottom:1px solid var(--line)}.member-row:last-child{border:0}.member-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.member-meta{font-size:12px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}.member-actions{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}.member-actions button{padding:7px 10px;font-size:12px}\nfooter{text-align:center;color:#8b968f;font-size:11px;padding:8px}
+ .member-row{padding:12px 0;border-bottom:1px solid var(--line)}.member-row:last-child{border:0}.member-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.member-meta{font-size:12px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}.member-actions{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}.member-actions button{padding:7px 10px;font-size:12px}
+footer{text-align:center;color:#8b968f;font-size:11px;padding:8px}
 </style></head>
 <body>
 <header>
@@ -120,7 +121,7 @@ async function ccLoadSuperAdminData(){
   const adminIds=new Set(adminsSnap.docs.map(d=>d.id));
   const activityById=new Map(activitySnap.docs.map(d=>[d.id,d.data()]));
   document.getElementById('registeredCount').textContent=usersSnap.size;
-  document.getElementById('adminCount').textContent=adminsSnap.size+1;
+  document.getElementById('adminCount').textContent=adminsSnap.size+(adminsSnap.docs.some(d=>d.id===current.uid)?0:1);
   const rows=usersSnap.docs.map(doc=>{
    const p=doc.data()||{},email=String(p.email||'').toLowerCase();
    const role=email==='jackmarkyt11@gmail.com'?'super_admin':adminIds.has(doc.id)?'admin':'member';
