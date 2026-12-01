@@ -185,6 +185,8 @@ nav button.active{box-shadow:inset 0 0 0 1px #078b3514}
 .flyer-upload-panel input[type=file]{width:100%;padding:12px;border:1px dashed #b9d8c1;border-radius:12px;background:#fff}
 .flyer-upload-panel .muted{font-size:11px}
 .flyer-upload-status{font-size:12px;color:#087b31;margin-top:9px}
+.admin-content-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.admin-content-item:last-child{border-bottom:0}.admin-content-item b{display:block;font-size:13px;color:#174329;overflow-wrap:anywhere}.admin-content-item small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.admin-content-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none}.admin-content-actions button{padding:7px 9px;min-height:34px;font-size:11px}.admin-content-list h3{font-size:14px;color:#174329;margin:12px 0 4px}
 @media(min-width:700px){.home-page{max-width:900px;margin:auto}.home-welcome{padding:38px}.home-feature{min-height:230px}.home-shortcuts button{padding:20px}}
 /* Church logo watermark and editorial content cards */
 #app>section.card{position:relative;isolation:isolate}
@@ -335,7 +337,13 @@ nav button.active{box-shadow:inset 0 0 0 1px #078b3514}
     <div class="muted" id="leaderAdminMessage" style="margin-top:8px"></div>
    </div>
    <div id="leaderAdminList"></div></div>
-   <div id="contentAdminTools" class="hidden"><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h2>Manage announcements</h2><div class="field"><label>TITLE</label><input id="newAnnouncementTitle" placeholder="Announcement title"></div><div class="field"><label>MESSAGE</label><textarea id="newAnnouncementMessage" placeholder="Write your announcement"></textarea></div><button class="primary" style="width:100%" onclick="ccSaveAnnouncement()">Publish announcement</button><div class="muted" id="announcementAdminMessage"></div><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h2>Manage church events</h2><div class="field"><label>EVENT TITLE</label><input id="newEventTitle" placeholder="Event title"></div><div class="field"><label>DESCRIPTION</label><textarea id="newEventDescription" placeholder="Event details"></textarea></div><div class="field"><label>DATE</label><input id="newEventDate" type="date"></div><div class="field"><label>TIME</label><input id="newEventTime" type="time"></div><div class="field"><label>VENUE / ASSEMBLY</label><select id="newEventVenue"></select></div><div class="field"><label>OR OTHER VENUE</label><input id="newEventCustomVenue" placeholder="Optional custom venue"></div><button class="primary" style="width:100%" onclick="ccSaveEvent()">Publish event</button><div class="muted" id="eventAdminMessage"></div></div>
+   <div id="contentAdminTools" class="hidden"><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h2>Manage announcements</h2><div class="field"><label>TITLE</label><input id="newAnnouncementTitle" placeholder="Announcement title"></div><div class="field"><label>MESSAGE</label><textarea id="newAnnouncementMessage" placeholder="Write your announcement"></textarea></div><button id="announcementSaveButton" class="primary" style="width:100%" onclick="ccSaveAnnouncement()">Publish announcement</button><button id="announcementCancelButton" class="outline hidden" style="width:100%;margin-top:7px" onclick="ccCancelAnnouncementEdit()">Cancel editing</button><div class="muted" id="announcementAdminMessage"></div><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h2>Manage church events</h2><div class="field"><label>EVENT TITLE</label><input id="newEventTitle" placeholder="Event title"></div><div class="field"><label>DESCRIPTION</label><textarea id="newEventDescription" placeholder="Event details"></textarea></div><div class="field"><label>DATE</label><input id="newEventDate" type="date"></div><div class="field"><label>TIME</label><input id="newEventTime" type="time"></div><div class="field"><label>VENUE / ASSEMBLY</label><select id="newEventVenue"></select></div><div class="field"><label>OR OTHER VENUE</label><input id="newEventCustomVenue" placeholder="Optional custom venue"></div><button id="eventSaveButton" class="primary" style="width:100%" onclick="ccSaveEvent()">Publish event</button><button id="eventCancelButton" class="outline hidden" style="width:100%;margin-top:7px" onclick="ccCancelEventEdit()">Cancel editing</button><div class="muted" id="eventAdminMessage"></div></div>
+   <div id="contentManagementPanel" class="admin-form">
+    <h2>Published content management</h2><p class="muted">Edit or remove announcements, events and flyers already published.</p>
+    <h3>Announcements</h3><div id="adminAnnouncementList" class="admin-content-list"><p class="muted">Loading…</p></div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>Church events</h3><div id="adminEventList" class="admin-content-list"><p class="muted">Loading…</p></div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>Flyers</h3><div id="adminFlyerList" class="admin-content-list"><p class="muted">Loading…</p></div>
+   </div>
    <div id="superAdminTools" class="hidden">
     <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
     <h2>Super Admin Control Centre</h2>
@@ -484,7 +492,7 @@ async function submitAuthDemo(){
  }finally{window.ccAuthBusy=false;button.disabled=false;button.textContent=mode==='login'?'Log in':'Create account'}
 }
 function logout(){current=null;document.getElementById('app').classList.add('hidden');document.getElementById('bottomNav').classList.add('hidden');document.getElementById('auth').classList.remove('hidden');if(window.ccAuth)window.ccAuth.signOut().catch(e=>console.warn('Sign out failed:',e))}
-function showPage(p){if(p==='admin'&&!ccHasAdminAccess())p='home';['home','directory','leadership','announcements','events','flyers','profile','admin'].forEach(x=>document.getElementById(x+'Page').classList.toggle('hidden',x!==p));document.querySelectorAll('#mainTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.querySelectorAll('#bottomNav button').forEach((b,i)=>b.classList.toggle('active',['home','directory','leadership','announcements','events','profile','admin'][i]===p));if(p==='home')ccLoadHomeContent();if(p==='profile')renderProfile();if(p==='leadership')renderLeadership();if(p==='announcements')ccLoadAnnouncements();if(p==='events')ccLoadEvents();if(p==='flyers')ccLoadFlyers(false);if(p==='home')ccLoadFlyers(true);if(p==='admin'&&ccHasAdminAccess()){loadEditor();renderLeaderAdmin();document.getElementById('contentAdminTools').classList.remove('hidden');ccSetupEventVenue();if(ccIsSuperAdmin())ccLoadSuperAdminData()}}
+function showPage(p){if(p==='admin'&&!ccHasAdminAccess())p='home';['home','directory','leadership','announcements','events','flyers','profile','admin'].forEach(x=>document.getElementById(x+'Page').classList.toggle('hidden',x!==p));document.querySelectorAll('#mainTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.querySelectorAll('#bottomNav button').forEach((b,i)=>b.classList.toggle('active',['home','directory','leadership','announcements','events','profile','admin'][i]===p));if(p==='home')ccLoadHomeContent();if(p==='profile')renderProfile();if(p==='leadership')renderLeadership();if(p==='announcements')ccLoadAnnouncements();if(p==='events')ccLoadEvents();if(p==='flyers')ccLoadFlyers(false);if(p==='home')ccLoadFlyers(true);if(p==='admin'&&ccHasAdminAccess()){loadEditor();renderLeaderAdmin();document.getElementById('contentAdminTools').classList.remove('hidden');ccSetupEventVenue();ccLoadAdminContent();if(ccIsSuperAdmin())ccLoadSuperAdminData()}}
 function setupLeadership(){document.getElementById('leaderRole').innerHTML=leadershipRoles.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join('')}
 function renderLeadership(){let q=(document.getElementById('leaderSearch')?.value||'').toLowerCase(), total=0;let html=leadershipRoles.map(role=>{let people=leadership[role]||[];total+=people.length;let filtered=people.filter(p=>(role+' '+p.name+' '+p.phone+' '+p.email+' '+p.location).toLowerCase().includes(q));if(q&&!filtered.length)return '';return `<div class="leader-role"><div class="leader-head"><b>${esc(role)}</b><span class="role-count">${people.length}/50 people</span></div>${filtered.length?filtered.map(p=>`<div class="leader-person"><b>${esc(p.name)}</b>${p.phone?`<div><a href="tel:${esc(p.phone)}">☎ ${esc(p.phone)}</a></div>`:''}${p.email?`<div><a href="mailto:${esc(p.email)}">${esc(p.email)}</a></div>`:''}${p.location?`<div class="muted">${esc(p.location)}</div>`:''}</div>`).join(''):(q?'':'<div class="muted" style="margin-top:7px">No names added yet.</div>')}</div>`}).join('');document.getElementById('leaderSummary').textContent=`${total} people listed across ${leadershipRoles.length} positions · capacity ${leadershipRoles.length*50}`;document.getElementById('leadershipList').innerHTML=html||'<p class="muted">No matching leaders found.</p>'}
 function addLeader(){if(!ccHasAdminAccess()){alert('Only the Super Admin can manage this directory.');return}let role=document.getElementById('leaderRole').value,name=document.getElementById('leaderName').value.trim(),phone=document.getElementById('leaderPhone').value.trim(),email=document.getElementById('leaderEmail').value.trim(),location=document.getElementById('leaderLocation').value.trim();if(!name||!phone){document.getElementById('leaderAdminMessage').textContent='Please enter the person’s full name and phone number.';return}if((leadership[role]||[]).length>=50){document.getElementById('leaderAdminMessage').textContent=`${role} already has 50 people. This position is full.`;return}leadership[role].push({id:Date.now().toString(),name,phone,email,location});save();document.getElementById('leaderName').value='';document.getElementById('leaderPhone').value='';document.getElementById('leaderEmail').value='';document.getElementById('leaderLocation').value='';document.getElementById('leaderAdminMessage').textContent=`${name} added under ${role}.`;renderLeaderAdmin();renderLeadership()}
@@ -682,8 +690,78 @@ async function ccLoadEvents(){
  }catch(e){el.innerHTML='<p class="muted">Could not load events: '+esc(e.code||e.message)+'</p>'}
 }
 function ccSetupEventVenue(){const sel=document.getElementById('newEventVenue');if(sel)sel.innerHTML='<option value="">Select an assembly</option>'+assemblies.map(a=>'<option value="'+esc(a.name)+'">'+esc(a.name)+'</option>').join('')}
-async function ccSaveAnnouncement(){if(!ccHasAdminAccess())return;const title=document.getElementById('newAnnouncementTitle').value.trim(),message=document.getElementById('newAnnouncementMessage').value.trim(),out=document.getElementById('announcementAdminMessage');if(!title||!message){out.textContent='Enter both a title and message.';return}try{await window.ccDb.collection('announcements').add({title,message,published:true,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:window.ccAuth.currentUser.uid});document.getElementById('newAnnouncementTitle').value='';document.getElementById('newAnnouncementMessage').value='';out.textContent='Announcement published.';ccLoadAnnouncements()}catch(e){out.textContent='Could not publish: '+(e.code||e.message)}}
-async function ccSaveEvent(){if(!ccHasAdminAccess())return;const title=document.getElementById('newEventTitle').value.trim(),description=document.getElementById('newEventDescription').value.trim(),date=document.getElementById('newEventDate').value,time=document.getElementById('newEventTime').value,venue=document.getElementById('newEventCustomVenue').value.trim()||document.getElementById('newEventVenue').value,out=document.getElementById('eventAdminMessage');if(!title||!date||!venue){out.textContent='Enter an event title, date and venue.';return}try{await window.ccDb.collection('events').add({title,description,date,time,venue,published:true,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:window.ccAuth.currentUser.uid});['newEventTitle','newEventDescription','newEventDate','newEventTime','newEventCustomVenue'].forEach(id=>document.getElementById(id).value='');document.getElementById('newEventVenue').value='';out.textContent='Event published.';ccLoadEvents()}catch(e){out.textContent='Could not publish: '+(e.code||e.message)}}
+let ccEditingAnnouncementId=null,ccEditingEventId=null,ccEditingFlyerId=null;
+function ccCancelAnnouncementEdit(){ccEditingAnnouncementId=null;document.getElementById('newAnnouncementTitle').value='';document.getElementById('newAnnouncementMessage').value='';document.getElementById('announcementSaveButton').textContent='Publish announcement';document.getElementById('announcementCancelButton').classList.add('hidden')}
+function ccCancelEventEdit(){ccEditingEventId=null;['newEventTitle','newEventDescription','newEventDate','newEventTime','newEventCustomVenue'].forEach(id=>document.getElementById(id).value='');document.getElementById('newEventVenue').value='';document.getElementById('eventSaveButton').textContent='Publish event';document.getElementById('eventCancelButton').classList.add('hidden')}
+async function ccSaveAnnouncement(){if(!ccHasAdminAccess())return;const title=document.getElementById('newAnnouncementTitle').value.trim(),message=document.getElementById('newAnnouncementMessage').value.trim(),out=document.getElementById('announcementAdminMessage');if(!title||!message){out.textContent='Enter both a title and message.';return}try{const data={title,message,published:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:window.ccAuth.currentUser.uid};if(ccEditingAnnouncementId){await window.ccDb.collection('announcements').doc(ccEditingAnnouncementId).update(data);ccCancelAnnouncementEdit();out.textContent='Announcement updated.'}else{await window.ccDb.collection('announcements').add({...data,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:window.ccAuth.currentUser.uid});document.getElementById('newAnnouncementTitle').value='';document.getElementById('newAnnouncementMessage').value='';out.textContent='Announcement published.'}await Promise.all([ccLoadAnnouncements(),ccLoadHomeContent(),ccLoadAdminContent()])}catch(e){out.textContent='Could not save: '+(e.code||e.message)}}
+async function ccSaveEvent(){if(!ccHasAdminAccess())return;const title=document.getElementById('newEventTitle').value.trim(),description=document.getElementById('newEventDescription').value.trim(),date=document.getElementById('newEventDate').value,time=document.getElementById('newEventTime').value,venue=document.getElementById('newEventCustomVenue').value.trim()||document.getElementById('newEventVenue').value,out=document.getElementById('eventAdminMessage');if(!title||!date||!venue){out.textContent='Enter an event title, date and venue.';return}try{const data={title,description,date,time,venue,published:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:window.ccAuth.currentUser.uid};if(ccEditingEventId){await window.ccDb.collection('events').doc(ccEditingEventId).update(data);ccCancelEventEdit();out.textContent='Event updated.'}else{await window.ccDb.collection('events').add({...data,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:window.ccAuth.currentUser.uid});ccCancelEventEdit();out.textContent='Event published.'}await Promise.all([ccLoadEvents(),ccLoadHomeContent(),ccLoadAdminContent()])}catch(e){out.textContent='Could not save: '+(e.code||e.message)}}
+
+async function ccLoadAdminContent(){
+ if(!ccHasAdminAccess())return;
+ const a=document.getElementById('adminAnnouncementList'),e=document.getElementById('adminEventList'),f=document.getElementById('adminFlyerList');
+ if(!a||!e||!f)return;
+ [a,e,f].forEach(x=>x.innerHTML='<p class="muted">Loading…</p>');
+ try{
+  const [as,es,fs]=await Promise.all(['announcements','events','flyers'].map(c=>window.ccDb.collection(c).where('published','==',true).get()));
+  const anns=as.docs.map(d=>({id:d.id,...(d.data()||{})})),events=es.docs.map(d=>({id:d.id,...(d.data()||{})})),flyers=fs.docs.map(d=>({id:d.id,...(d.data()||{})}));
+  const row=(x,type,label)=>'<div class="admin-content-item"><div><b>'+esc(x.title||label)+'</b><small>'+esc(type==='event'?(x.date||'Date not set'):type==='flyer'?'Church flyer':'Announcement')+'</small></div><div class="admin-content-actions"><button class="secondary" onclick="ccEditContent(\''+type+'\',\''+esc(x.id)+'\')">Edit</button><button class="outline" onclick="ccDeleteContent(\''+type+'\',\''+esc(x.id)+'\')">Delete</button>'+(type==='flyer'?'<button class="secondary" onclick="ccReplaceFlyer(\''+esc(x.id)+'\')">Replace image</button>':'')+'</div></div>';
+  a.innerHTML=anns.length?anns.map(x=>row(x,'announcement','Announcement')).join():'<p class="muted">No published announcements.</p>';
+  e.innerHTML=events.length?events.map(x=>row(x,'event','Church event')).join():'<p class="muted">No published events.</p>';
+  f.innerHTML=flyers.length?flyers.map(x=>row(x,'flyer','Church flyer')).join():'<p class="muted">No published flyers.</p>';
+ }catch(err){[a,e,f].forEach(x=>x.innerHTML='<p class="muted">Could not load content: '+esc(err.code||err.message)+'</p>');console.warn('Admin content load failed:',err)}
+}
+async function ccEditContent(type,id){
+ if(!ccHasAdminAccess())return;
+ try{
+  const doc=await window.ccDb.collection(type==='announcement'?'announcements':type==='event'?'events':'flyers').doc(id).get();
+  if(!doc.exists){alert('This item is no longer available.');await ccLoadAdminContent();return}
+  const x=doc.data()||{};
+  if(type==='announcement'){
+   ccEditingAnnouncementId=id;document.getElementById('newAnnouncementTitle').value=x.title||'';document.getElementById('newAnnouncementMessage').value=x.message||'';
+   document.getElementById('announcementSaveButton').textContent='Save announcement changes';document.getElementById('announcementCancelButton').classList.remove('hidden');
+   document.getElementById('announcementAdminMessage').textContent='Editing: '+(x.title||'announcement');
+  }else if(type==='event'){
+   ccEditingEventId=id;document.getElementById('newEventTitle').value=x.title||'';document.getElementById('newEventDescription').value=x.description||'';document.getElementById('newEventDate').value=x.date||'';document.getElementById('newEventTime').value=x.time||'';
+   const known=[...document.getElementById('newEventVenue').options].some(o=>o.value===(x.venue||''));document.getElementById('newEventVenue').value=known?(x.venue||''):'';document.getElementById('newEventCustomVenue').value=known?'':(x.venue||'');
+   document.getElementById('eventSaveButton').textContent='Save event changes';document.getElementById('eventCancelButton').classList.remove('hidden');
+   document.getElementById('eventAdminMessage').textContent='Editing: '+(x.title||'event');
+  }else{
+   const title=prompt('Edit flyer caption / title:',x.title||'');if(title===null)return;if(!title.trim()){alert('Flyer title cannot be empty.');return}
+   await window.ccDb.collection('flyers').doc(id).update({title:title.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:window.ccAuth.currentUser.uid});
+   await Promise.all([ccLoadFlyers(false),ccLoadFlyers(true),ccLoadAdminContent()]);
+  }
+  if(type!=='flyer')document.getElementById('adminPage').scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(err){alert('Could not edit this item: '+(err.code||err.message))}
+}
+async function ccDeleteContent(type,id){
+ if(!ccHasAdminAccess())return;
+ const label=type==='announcement'?'announcement':type==='event'?'event':'flyer';
+ if(!confirm('Delete this '+label+'? This cannot be undone.'))return;
+ try{
+  await window.ccDb.collection(type==='announcement'?'announcements':type==='event'?'events':'flyers').doc(id).delete();
+  if(type==='announcement')await ccLoadAnnouncements();
+  if(type==='event')await ccLoadEvents();
+  if(type==='flyer')await Promise.all([ccLoadFlyers(false),ccLoadFlyers(true)]);
+  await Promise.all([ccLoadHomeContent(),ccLoadAdminContent()]);
+ }catch(err){alert('Could not delete '+label+': '+(err.code||err.message))}
+}
+function ccReplaceFlyer(id){
+ if(!ccHasAdminAccess())return;
+ ccEditingFlyerId=id;const input=document.getElementById('flyerFile');input.click();
+}
+async function ccReplaceFlyerImage(){
+ if(!ccHasAdminAccess()||!ccEditingFlyerId)return;
+ const id=ccEditingFlyerId,file=document.getElementById('flyerFile').files[0],status=document.getElementById('flyerUploadStatus');
+ if(!file)return;
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>8*1024*1024){status.textContent='Choose a JPG, PNG or WEBP image smaller than 8 MB.';document.getElementById('flyerFile').value='';ccEditingFlyerId=null;return}
+ try{
+  status.textContent='Preparing replacement image…';const imageData=await ccCompressFlyerImage(file);
+  await window.ccDb.collection('flyers').doc(id).update({imageData,imageType:'image/jpeg',updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:window.ccAuth.currentUser.uid});
+  status.textContent='Flyer image replaced successfully.';await Promise.all([ccLoadFlyers(false),ccLoadFlyers(true),ccLoadAdminContent()]);
+ }catch(err){status.textContent='Could not replace image: '+(err.code||err.message)}
+ finally{ccEditingFlyerId=null;document.getElementById('flyerFile').value=''}
+}
+
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 try{const churchLogo=document.querySelector('header .brand .logo');if(churchLogo&&churchLogo.src)document.documentElement.style.setProperty('--church-logo-watermark','url("'+churchLogo.src+'")')}catch(e){console.warn('Church logo watermark unavailable',e)}
 setupLeadership();save();
