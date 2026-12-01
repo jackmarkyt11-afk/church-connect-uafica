@@ -412,7 +412,8 @@ let leadership=JSON.parse(localStorage.getItem(LEADERS)||'null')||Object.fromEnt
 let assemblies=JSON.parse(localStorage.getItem(KEY)||'null')||Array.from({length:100},(_,i)=>({number:i+1,name:`Assembly ${String(i+1).padStart(3,'0')}`,district:'',location:'',leader:'',phone:'',assistant:'',assistantPhone:'',email:''}));
 let users=JSON.parse(localStorage.getItem(USERS)||'null')||[{name:'Demo Super Admin',email:'admin@churchconnect.demo',password:'Connect100!',role:'admin',approved:true}];
 let current=null, selected=1, mode='login';
-function save(){localStorage.setItem(KEY,JSON.stringify(assemblies));localStorage.setItem(USERS,JSON.stringify(users));localStorage.setItem(LEADERS,JSON.stringify(leadership));document.getElementById('filled').textContent=assemblies.filter(a=>a.leader.trim()).length;ccQueueCloudSave()}
+function ccUpdateLeaderCount(){const count=leadershipRoles.reduce((sum,role)=>sum+(leadership[role]||[]).length,0);const el=document.getElementById('filled');if(el)el.textContent=count}
+ function save(){localStorage.setItem(KEY,JSON.stringify(assemblies));localStorage.setItem(USERS,JSON.stringify(users));localStorage.setItem(LEADERS,JSON.stringify(leadership));ccUpdateLeaderCount();ccQueueCloudSave()}
 function ccCloudMessage(message,isError=false){const el=document.getElementById('cloudStatus');if(el){el.textContent=message;el.style.color=isError?'#b42318':'inherit'}}
 function ccHasAdminAccess(){return !!current&&(current.role==='admin'||current.role==='super_admin')}
 function ccIsSuperAdmin(){return !!current&&current.role==='super_admin'&&String(current.email||'').toLowerCase()==='jackmarkyt11@gmail.com'}
