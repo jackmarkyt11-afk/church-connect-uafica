@@ -544,7 +544,7 @@ async function ccUploadFlyer(){
  const status=document.getElementById('flyerUploadStatus');
  if(!title){status.textContent='Please enter a flyer title.';return}
  if(!file){status.textContent='Please choose a flyer image from your phone.';return}
- if(!/^image\\/(jpeg|png|webp)$/.test(file.type)){status.textContent='Please use a JPG, PNG or WEBP image.';return}
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)){status.textContent='Please use a JPG, PNG or WEBP image.';return}
  if(file.size>8*1024*1024){status.textContent='Please choose an image smaller than 8 MB.';return}
  const button=document.querySelector('#flyerUploadPanel button');
  button.disabled=true;button.textContent='Preparing…';status.textContent='Compressing your flyer for secure storage…';
