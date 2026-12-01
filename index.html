@@ -772,20 +772,31 @@ async function ccUploadFlyer(){
   status.textContent='Upload failed: '+(e.code||e.message||'Please try again.');
  }finally{button.disabled=false;button.textContent='Upload and publish flyer'}
 }
+const CC_OFFLINE_ANNOUNCEMENTS_KEY='cc_offline_announcements_v1';
+const CC_OFFLINE_EVENTS_KEY='cc_offline_events_v1';
+function ccOfflineDateValue(value){if(!value)return null;if(typeof value.toDate==='function')return value.toDate();if(typeof value.toMillis==='function')return new Date(value.toMillis());const d=new Date(value);return Number.isNaN(d.getTime())?null:d}
+function ccOfflineDateMillis(value){const d=ccOfflineDateValue(value);return d?d.getTime():0}
+function ccOfflinePrepare(items){return items.map(x=>({...x,createdAt:ccOfflineDateValue(x.createdAt)?.toISOString()||null}))}
+function ccOfflineSave(key,items){try{localStorage.setItem(key,JSON.stringify(ccOfflinePrepare(items)))}catch(e){console.warn('Offline content could not be saved:',e)}}
+function ccOfflineRead(key){try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[]}catch(e){return []}}
 async function ccLoadHomeContent(){
  const announcementHost=document.getElementById('homeAnnouncementSlide'),eventHost=document.getElementById('homeEventSlide');
  if(!announcementHost||!eventHost)return;
  try{
   const [annSnap,eventSnap]=await Promise.all([window.ccDb.collection('announcements').where('published','==',true).get(),window.ccDb.collection('events').where('published','==',true).get()]);
-  ccHomeAnnouncements=annSnap.docs.map(d=>({id:d.id,...(d.data()||{})})).sort((a,b)=>(b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0)-(a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0));
+  const allAnnouncements=annSnap.docs.map(d=>({id:d.id,...(d.data()||{})}));
+  const allEvents=eventSnap.docs.map(d=>({id:d.id,...(d.data()||{})}));
+  ccOfflineSave(CC_OFFLINE_ANNOUNCEMENTS_KEY,allAnnouncements);
+  ccOfflineSave(CC_OFFLINE_EVENTS_KEY,allEvents);
+  ccHomeAnnouncements=allAnnouncements.sort((a,b)=>ccOfflineDateMillis(b.createdAt)-ccOfflineDateMillis(a.createdAt));
   const today=new Date().toISOString().slice(0,10);
-  ccHomeEvents=eventSnap.docs.map(d=>({id:d.id,...(d.data()||{})})).filter(x=>!x.date||x.date>=today).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+  ccHomeEvents=allEvents.filter(x=>!x.date||x.date>=today).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
   ccHomeAnnouncementIndex=0;ccHomeEventIndex=0;ccRenderHomeRotators();
   if(ccHomeAnnouncementTimer)clearInterval(ccHomeAnnouncementTimer);
   if(ccHomeEventTimer)clearInterval(ccHomeEventTimer);
   if(ccHomeAnnouncements.length>1)ccHomeAnnouncementTimer=setInterval(()=>{ccHomeAnnouncementIndex=(ccHomeAnnouncementIndex+1)%ccHomeAnnouncements.length;ccRenderHomeRotators()},5500);
   if(ccHomeEvents.length>1)ccHomeEventTimer=setInterval(()=>{ccHomeEventIndex=(ccHomeEventIndex+1)%ccHomeEvents.length;ccRenderHomeRotators()},6500);
- }catch(e){announcementHost.innerHTML='<div class="home-rotator-empty">Church announcements will appear here.</div>';eventHost.innerHTML='<div class="home-rotator-empty">Upcoming events will appear here.</div>';console.warn('Home updates could not load:',e)}
+ }catch(e){ccHomeAnnouncements=ccOfflineRead(CC_OFFLINE_ANNOUNCEMENTS_KEY).sort((a,b)=>ccOfflineDateMillis(b.createdAt)-ccOfflineDateMillis(a.createdAt));const today=new Date().toISOString().slice(0,10);ccHomeEvents=ccOfflineRead(CC_OFFLINE_EVENTS_KEY).filter(x=>!x.date||x.date>=today).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));ccHomeAnnouncementIndex=0;ccHomeEventIndex=0;ccRenderHomeRotators();console.warn('Home updates loaded from offline storage:',e)}
 }
 function ccRenderHomeRotators(){
  const ann=document.getElementById('homeAnnouncementSlide'),evt=document.getElementById('homeEventSlide'),ad=document.getElementById('homeAnnouncementDots'),ed=document.getElementById('homeEventDots');
@@ -802,34 +813,42 @@ function ccGoHomeEvent(i){ccHomeEventIndex=i;ccRenderHomeRotators()}
 async function ccLoadAnnouncements(){
  const el=document.getElementById('announcementList');
  const logoSrc=esc(document.querySelector('header .brand .logo')?.src||'');
+ const render=items=>{el.innerHTML=items.map(x=>{
+  const stamp=ccOfflineDateValue(x.createdAt);
+  const date=stamp?stamp.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'CHURCH UPDATE';
+  return '<article class="news-card announcement-card"><div class="news-card-top"><span class="news-icon"><img class="news-logo" src="'+logoSrc+'" alt="U.A.F.I.C.A. logo"></span><span class="news-kicker">OFFICIAL ANNOUNCEMENT</span><span class="news-date">'+esc(date)+'</span></div><h3>'+esc(x.title||'Church announcement')+'</h3><p class="news-copy">'+esc(x.message||'')+'</p><div class="news-footer"><span class="news-brand-dot"></span><span>U.A.F.I.C.A. · Church Connect</span></div></article>';
+ }).join('')||'<div class="empty-state"><span class="empty-icon">U</span><b>No announcements yet</b><p>Church updates and important messages will appear here.</p></div>'};
  try{
   const snap=await window.ccDb.collection('announcements').where('published','==',true).get();
-  const items=snap.docs.map(d=>({id:d.id,...(d.data()||{})})).sort((a,b)=>{
-   const ta=a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0;
-   const tb=b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0;
-   return tb-ta;
-  });
-  el.innerHTML=items.map(x=>{
-   const stamp=x.createdAt&&x.createdAt.toDate?x.createdAt.toDate():null;
-   const date=stamp?stamp.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'CHURCH UPDATE';
-   return '<article class="news-card announcement-card"><div class="news-card-top"><span class="news-icon"><img class="news-logo" src="'+logoSrc+'" alt="U.A.F.I.C.A. logo"></span><span class="news-kicker">OFFICIAL ANNOUNCEMENT</span><span class="news-date">'+esc(date)+'</span></div><h3>'+esc(x.title||'Church announcement')+'</h3><p class="news-copy">'+esc(x.message||'')+'</p><div class="news-footer"><span class="news-brand-dot"></span><span>U.A.F.I.C.A. · Church Connect</span></div></article>';
-  }).join('')||'<div class="empty-state"><span class="empty-icon">U</span><b>No announcements yet</b><p>Church updates and important messages will appear here.</p></div>';
- }catch(e){el.innerHTML='<p class="muted">Could not load announcements: '+esc(e.code||e.message)+'</p>'}
+  const items=snap.docs.map(d=>({id:d.id,...(d.data()||{})})).sort((a,b)=>ccOfflineDateMillis(b.createdAt)-ccOfflineDateMillis(a.createdAt));
+  ccOfflineSave(CC_OFFLINE_ANNOUNCEMENTS_KEY,items);
+  render(items);
+ }catch(e){
+  const cached=ccOfflineRead(CC_OFFLINE_ANNOUNCEMENTS_KEY).sort((a,b)=>ccOfflineDateMillis(b.createdAt)-ccOfflineDateMillis(a.createdAt));
+  render(cached);
+  console.warn('Announcements loaded from offline storage:',e);
+ }
 }
 async function ccLoadEvents(){
  const el=document.getElementById('eventList');
+ const render=items=>{el.innerHTML=items.map(x=>{
+  const dt=x.date?new Date(x.date+'T00:00:00'):null;
+  const valid=dt&&!Number.isNaN(dt.getTime());
+  const day=valid?dt.toLocaleDateString(undefined,{day:'2-digit'}):'—';
+  const month=valid?dt.toLocaleDateString(undefined,{month:'short'}).toUpperCase():'DATE';
+  const dateText=valid?dt.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Date to be announced';
+  return '<article class="news-card event-card"><div class="event-card-main"><div class="event-date-tile"><b>'+esc(day)+'</b><span>'+esc(month)+'</span></div><div class="event-title-wrap"><span class="news-kicker">CHURCH EVENT</span><h3>'+esc(x.title||'Church event')+'</h3><span class="event-date-line">'+esc(dateText)+'</span></div></div>'+(x.description?'<p class="news-copy event-description">'+esc(x.description)+'</p>':'')+'<div class="event-details">'+(x.time?'<span><i>◷</i>'+esc(x.time)+'</span>':'')+'<span><i>⌖</i>'+esc(x.venue||'Venue to be announced')+'</span></div><div class="news-footer"><span class="news-brand-dot"></span><span>U.A.F.I.C.A. · Church Connect</span></div></article>';
+ }).join('')||'<div class="empty-state"><span class="empty-icon">▣</span><b>No events scheduled yet</b><p>Upcoming services, gatherings and church activities will appear here.</p></div>'};
  try{
   const snap=await window.ccDb.collection('events').where('published','==',true).get();
   const items=snap.docs.map(d=>({id:d.id,...(d.data()||{})})).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
-  el.innerHTML=items.map(x=>{
-   const dt=x.date?new Date(x.date+'T00:00:00') : null;
-   const valid=dt&&!Number.isNaN(dt.getTime());
-   const day=valid?dt.toLocaleDateString(undefined,{day:'2-digit'}):'—';
-   const month=valid?dt.toLocaleDateString(undefined,{month:'short'}).toUpperCase():'DATE';
-   const dateText=valid?dt.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Date to be announced';
-   return '<article class="news-card event-card"><div class="event-card-main"><div class="event-date-tile"><b>'+esc(day)+'</b><span>'+esc(month)+'</span></div><div class="event-title-wrap"><span class="news-kicker">CHURCH EVENT</span><h3>'+esc(x.title||'Church event')+'</h3><span class="event-date-line">'+esc(dateText)+'</span></div></div>'+(x.description?'<p class="news-copy event-description">'+esc(x.description)+'</p>':'')+'<div class="event-details">'+(x.time?'<span><i>◷</i>'+esc(x.time)+'</span>':'')+'<span><i>⌖</i>'+esc(x.venue||'Venue to be announced')+'</span></div><div class="news-footer"><span class="news-brand-dot"></span><span>U.A.F.I.C.A. · Church Connect</span></div></article>';
-  }).join('')||'<div class="empty-state"><span class="empty-icon">▣</span><b>No events scheduled yet</b><p>Upcoming services, gatherings and church activities will appear here.</p></div>';
- }catch(e){el.innerHTML='<p class="muted">Could not load events: '+esc(e.code||e.message)+'</p>'}
+  ccOfflineSave(CC_OFFLINE_EVENTS_KEY,items);
+  render(items);
+ }catch(e){
+  const cached=ccOfflineRead(CC_OFFLINE_EVENTS_KEY).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+  render(cached);
+  console.warn('Events loaded from offline storage:',e);
+ }
 }
 function ccSetupEventVenue(){const sel=document.getElementById('newEventVenue');if(sel)sel.innerHTML='<option value="">Select an assembly</option>'+assemblies.map(a=>'<option value="'+esc(a.name)+'">'+esc(a.name)+'</option>').join('')}
 let ccEditingAnnouncementId=null,ccEditingEventId=null,ccEditingFlyerId=null;
