@@ -28,6 +28,26 @@ nav .navinner{width:min(760px,100%);display:flex;gap:7px}nav button{flex:1;backg
  .member-row{padding:12px 0;border-bottom:1px solid var(--line)}.member-row:last-child{border:0}.member-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.member-meta{font-size:12px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}.member-actions{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}.member-actions button{padding:7px 10px;font-size:12px}
 footer{text-align:center;color:#8b968f;font-size:11px;padding:8px}
 
+
+/* Compact admin dashboard accordions */
+#adminPage{gap:11px}
+#adminPage>.admin-section{padding:15px}
+#adminPage .admin-accordion{border:1px solid #dce9df;border-radius:16px;background:linear-gradient(145deg,#fff,#f5faf6);box-shadow:0 4px 14px #153b2009;overflow:hidden}
+#adminPage .admin-accordion>summary{list-style:none;display:flex;align-items:center;gap:11px;min-height:68px;padding:12px 14px;cursor:pointer;user-select:none}
+#adminPage .admin-accordion>summary::-webkit-details-marker{display:none}
+#adminPage .admin-accordion>summary>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+#adminPage .admin-accordion>summary b{font-size:13px;color:#174b2b}
+#adminPage .admin-accordion>summary small{font-size:10px;color:#78877d;line-height:1.4}
+#adminPage .admin-summary-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:12px;background:#e6f4e9;color:#087b31;font-size:17px;font-weight:800}
+#adminPage .admin-summary-chevron{color:#5b7662;font-size:20px;transition:transform .2s}
+#adminPage .admin-accordion[open]>summary{border-bottom:1px solid #e5eee7;background:#f8fcf9}
+#adminPage .admin-accordion[open]>.admin-accordion-body{padding:4px 13px 14px}
+#adminPage .admin-accordion[open]>summary .admin-summary-chevron{transform:rotate(180deg)}
+#adminPage .admin-accordion .admin-section{padding:8px 2px;border:0;background:transparent;box-shadow:none}
+#adminPage .admin-accordion .admin-form{margin:8px 0}
+#adminPage .admin-accordion[open]{border-color:#cbded0}
+#adminPage .admin-intro{padding:16px;border-radius:17px}
+
 /* Church Connect visual refresh — preserves the existing U.A.F.I.C.A. green palette */
 body{font-size:15px;line-height:1.5;background:var(--bg)}
 header{background:linear-gradient(145deg,var(--green) 0%,var(--green2) 100%);padding:24px 18px 28px;border-radius:0 0 30px 30px;box-shadow:0 10px 28px #087b3124}
@@ -322,8 +342,8 @@ nav button.active{box-shadow:inset 0 0 0 1px #078b3514}
    <div id="flyerGallery" class="flyer-gallery"><div class="empty-state"><b>Loading church flyers…</b><p>Published posters will appear here.</p></div></div></section>
   <section id="adminPage" class="card hidden">
    <div class="admin-section admin-intro"><h2>Super Admin panel</h2><p class="muted" id="cloudStatus">Cloud sync: not connected yet.</p><div class="notice">Assembly information is synchronised with Firebase when cloud access is available.</div>
-   </div><div class="admin-section"><div class="field"><label>SELECT ASSEMBLY TO EDIT</label><select id="editSelect" onchange="loadEditor()"></select></div>
-   <div id="editor"></div></div><div class="admin-section">
+   </div><details class="admin-accordion"><summary><span class="admin-summary-icon">⌂</span><span><b>Assembly information</b><small>Update assembly names, locations and contacts</small></span><span class="admin-summary-chevron">⌄</span></summary><div class="admin-accordion-body"><div class="admin-section"><div class="field"><label>SELECT ASSEMBLY TO EDIT</label><select id="editSelect" onchange="loadEditor()"></select></div>
+   <div id="editor"></div></div></div></details><details class="admin-accordion"><summary><span class="admin-summary-icon">♙</span><span><b>Church leadership</b><small>Add and manage leaders in the directory</small></span><span class="admin-summary-chevron">⌄</span></summary><div class="admin-accordion-body"><div class="admin-section">
    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
    <h2>Manage church leadership</h2>
    <p class="muted">Add up to 50 people under each position. Only the Super Admin can add or remove entries.</p>
@@ -336,14 +356,14 @@ nav button.active{box-shadow:inset 0 0 0 1px #078b3514}
     <button class="primary" style="width:100%" onclick="addLeader()">Add person to directory</button>
     <div class="muted" id="leaderAdminMessage" style="margin-top:8px"></div>
    </div>
-   <div id="leaderAdminList"></div></div>
-   <div id="contentAdminTools" class="hidden"><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h2>Manage announcements</h2><div class="field"><label>TITLE</label><input id="newAnnouncementTitle" placeholder="Announcement title"></div><div class="field"><label>MESSAGE</label><textarea id="newAnnouncementMessage" placeholder="Write your announcement"></textarea></div><button id="announcementSaveButton" class="primary" style="width:100%" onclick="ccSaveAnnouncement()">Publish announcement</button><button id="announcementCancelButton" class="outline hidden" style="width:100%;margin-top:7px" onclick="ccCancelAnnouncementEdit()">Cancel editing</button><div class="muted" id="announcementAdminMessage"></div><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h2>Manage church events</h2><div class="field"><label>EVENT TITLE</label><input id="newEventTitle" placeholder="Event title"></div><div class="field"><label>DESCRIPTION</label><textarea id="newEventDescription" placeholder="Event details"></textarea></div><div class="field"><label>DATE</label><input id="newEventDate" type="date"></div><div class="field"><label>TIME</label><input id="newEventTime" type="time"></div><div class="field"><label>VENUE / ASSEMBLY</label><select id="newEventVenue"></select></div><div class="field"><label>OR OTHER VENUE</label><input id="newEventCustomVenue" placeholder="Optional custom venue"></div><button id="eventSaveButton" class="primary" style="width:100%" onclick="ccSaveEvent()">Publish event</button><button id="eventCancelButton" class="outline hidden" style="width:100%;margin-top:7px" onclick="ccCancelEventEdit()">Cancel editing</button><div class="muted" id="eventAdminMessage"></div></div>
+   <div id="leaderAdminList"></div></div></div></details>
+   <div id="contentAdminTools" class="hidden"><details class="admin-accordion"><summary><span class="admin-summary-icon">✉</span><span><b>Publish announcements</b><small>Create or update church notices</small></span><span class="admin-summary-chevron">⌄</span></summary><div class="admin-accordion-body"><div class="admin-section"><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h2>Manage announcements</h2><div class="field"><label>TITLE</label><input id="newAnnouncementTitle" placeholder="Announcement title"></div><div class="field"><label>MESSAGE</label><textarea id="newAnnouncementMessage" placeholder="Write your announcement"></textarea></div><button id="announcementSaveButton" class="primary" style="width:100%" onclick="ccSaveAnnouncement()">Publish announcement</button><button id="announcementCancelButton" class="outline hidden" style="width:100%;margin-top:7px" onclick="ccCancelAnnouncementEdit()">Cancel editing</button><div class="muted" id="announcementAdminMessage"></div></div></div></details><details class="admin-accordion"><summary><span class="admin-summary-icon">▣</span><span><b>Publish church events</b><small>Create or update upcoming events</small></span><span class="admin-summary-chevron">⌄</span></summary><div class="admin-accordion-body"><div class="admin-section"><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h2>Manage church events</h2><div class="field"><label>EVENT TITLE</label><input id="newEventTitle" placeholder="Event title"></div><div class="field"><label>DESCRIPTION</label><textarea id="newEventDescription" placeholder="Event details"></textarea></div><div class="field"><label>DATE</label><input id="newEventDate" type="date"></div><div class="field"><label>TIME</label><input id="newEventTime" type="time"></div><div class="field"><label>VENUE / ASSEMBLY</label><select id="newEventVenue"></select></div><div class="field"><label>OR OTHER VENUE</label><input id="newEventCustomVenue" placeholder="Optional custom venue"></div><button id="eventSaveButton" class="primary" style="width:100%" onclick="ccSaveEvent()">Publish event</button><button id="eventCancelButton" class="outline hidden" style="width:100%;margin-top:7px" onclick="ccCancelEventEdit()">Cancel editing</button><div class="muted" id="eventAdminMessage"></div></div></div></details><details class="admin-accordion"><summary><span class="admin-summary-icon">▤</span><span><b>Published content</b><small>Edit, replace or remove announcements, events and flyers</small></span><span class="admin-summary-chevron">⌄</span></summary><div class="admin-accordion-body">
    <div id="contentManagementPanel" class="admin-form">
     <h2>Published content management</h2><p class="muted">Edit or remove announcements, events and flyers already published.</p><input id="adminFlyerReplacementFile" type="file" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="ccReplaceFlyerImage()"><div id="adminFlyerReplaceStatus" class="muted" style="margin-top:8px"></div>
     <h3>Announcements</h3><div id="adminAnnouncementList" class="admin-content-list"><p class="muted">Loading…</p></div>
     <hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>Church events</h3><div id="adminEventList" class="admin-content-list"><p class="muted">Loading…</p></div>
     <hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>Flyers</h3><div id="adminFlyerList" class="admin-content-list"><p class="muted">Loading…</p></div>
-   </div>
+   </div></details></div>
    <div id="superAdminTools" class="hidden">
     <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
     <h2>Super Admin Control Centre</h2>
@@ -730,7 +750,7 @@ async function ccEditContent(type,id){
    await window.ccDb.collection('flyers').doc(id).update({title:title.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:window.ccAuth.currentUser.uid});
    await Promise.all([ccLoadFlyers(false),ccLoadFlyers(true),ccLoadAdminContent()]);
   }
-  if(type!=='flyer'){const form=document.getElementById('contentAdminTools');form.classList.remove('hidden');form.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>document.getElementById(type==='announcement'?'newAnnouncementTitle':'newEventTitle').focus({preventScroll:true}),350);}
+  if(type!=='flyer'){const form=document.getElementById('contentAdminTools');form.classList.remove('hidden');const target=document.getElementById(type==='announcement'?'newAnnouncementTitle':'newEventTitle');const accordion=target.closest('details');if(accordion)accordion.open=true;form.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>target.focus({preventScroll:true}),350);}
  }catch(err){alert('Could not edit this item: '+(err.code||err.message))}
 }
 async function ccDeleteContent(type,id){
