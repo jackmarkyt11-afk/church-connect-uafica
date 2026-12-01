@@ -133,10 +133,17 @@ nav button.active{box-shadow:inset 0 0 0 1px #078b3514}
 /* Church logo watermark and editorial content cards */
 #app>section.card{position:relative;isolation:isolate}
 #app>section.card:after{
- content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
- background-image:var(--church-logo-watermark);background-repeat:no-repeat;
- background-position:right 24px center;background-size:min(62%,260px);
- opacity:.055;
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:var(--church-logo-watermark);background-repeat:no-repeat;
+  background-position:right 24px center;background-size:min(62%,260px);
+  opacity:.055;animation:ccLogoWatermarkMotion 18s ease-in-out infinite;
+}
+@keyframes ccLogoWatermarkMotion{
+  0%,100%{background-position:right 24px center;opacity:.045}
+  50%{background-position:right 44px center;opacity:.09}
+}
+@media(prefers-reduced-motion:reduce){
+  #app>section.card:after{animation:none}
 }
 #app>section.card>*{position:relative;z-index:1}
 #app>section.card>h2,#app>section.card>p,#app>section.card>input,#app>section.card>div{z-index:1}
