@@ -159,6 +159,21 @@ nav button.active{box-shadow:inset 0 0 0 1px #078b3514}
 .home-flyer-placeholder{min-height:125px;border:1px dashed #b9d8c1;border-radius:16px;background:linear-gradient(135deg,#f5fbf6,#fff);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:15px;gap:7px;color:#244d31}
 .home-flyer-placeholder span{font-size:26px;color:#078b35}.home-flyer-placeholder b{font-size:13px}.home-flyer-placeholder small{font-size:10px;color:#77857b}
 .home-bottom-note{text-align:center;color:#839087;font-size:10px;font-weight:750;letter-spacing:.5px;padding:4px}
+.home-scroll-cue{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:20px;padding:10px 13px;border:1px solid #ffffff55;border-radius:30px;background:#ffffff18;color:#fff;font-size:10px;font-weight:900;letter-spacing:1px;animation:homeCuePulse 2s ease-in-out infinite}
+.home-scroll-cue span{font-size:18px;animation:homeCueBounce 1.2s ease-in-out infinite}
+@keyframes homeCueBounce{0%,100%{transform:translateY(-2px)}50%{transform:translateY(4px)}}
+@keyframes homeCuePulse{0%,100%{background:#ffffff12}50%{background:#ffffff25}}
+.flyer-card{cursor:pointer;transition:transform .18s ease}
+.flyer-card-actions{display:flex;gap:7px;padding:0 10px 11px}
+.flyer-card-actions button{flex:1;border:0;border-radius:10px;padding:9px 5px;background:#e9f6ed;color:#087b31;font-size:10px;font-weight:850}
+.flyer-card-actions button:first-child{background:#078b35;color:#fff}
+.flyer-viewer{position:fixed;inset:0;z-index:9999;background:#071b0ff2;display:none;flex-direction:column;padding:14px}
+.flyer-viewer.open{display:flex}
+.flyer-viewer-head{display:flex;align-items:center;justify-content:space-between;color:#fff;padding:5px 0 14px}
+.flyer-viewer-close{border:0;border-radius:50%;width:40px;height:40px;background:#ffffff20;color:#fff;font-size:24px}
+.flyer-viewer-image-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto}
+.flyer-viewer-image{max-width:100%;max-height:100%;object-fit:contain}
+.flyer-viewer-download{width:100%;margin-top:14px;border:0;border-radius:14px;padding:15px;background:#18a24b;color:#fff;font-size:14px;font-weight:900}
 .flyer-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .flyer-card{background:#fff;border:1px solid #e2ece5;border-radius:16px;overflow:hidden;box-shadow:0 5px 16px #153b200a}
 .flyer-card img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#f1f5f2}
