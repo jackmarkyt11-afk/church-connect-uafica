@@ -349,6 +349,11 @@ nav button.active{box-shadow:inset 0 0 0 1px #078b3514}
    </div>
   </section>
  </div>
+ <div id="flyerViewer" class="flyer-viewer" role="dialog" aria-modal="true" aria-label="Church flyer preview">
+  <div class="flyer-viewer-head"><b id="flyerViewerTitle">Church flyer</b><button class="flyer-viewer-close" onclick="ccCloseFlyer()" aria-label="Close">×</button></div>
+  <div class="flyer-viewer-image-wrap"><img id="flyerViewerImage" class="flyer-viewer-image" alt="Church flyer"></div>
+  <button id="flyerViewerDownload" class="flyer-viewer-download">↓ Download flyer</button>
+ </div>
  <footer>U.A.F.I.C.A. · CHURCH CONNECT</footer>
 </main>
 <nav id="bottomNav" class="hidden"><div class="navinner"><button class="active" onclick="showPage('home')">⌂<br>Home</button><button onclick="showPage('directory')">▦<br>Assemblies</button><button onclick="showPage('leadership')">♙<br>Leaders</button><button onclick="showPage('announcements')">✉<br>News</button><button onclick="showPage('events')">▣<br>Events</button><button onclick="showPage('profile')">◎<br>Profile</button><button id="navAdmin" class="hidden" onclick="showPage('admin')">⚙<br>Admin</button></div></nav>
@@ -513,12 +518,42 @@ async function ccLoadFlyers(homeOnly=false){
   host.className=homeOnly?'home-flyer-grid':'flyer-gallery';
   host.innerHTML=visible.map(x=>{
    const date=x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'U.A.F.I.C.A.';
-   return '<article class="flyer-card"><img src="'+esc(x.imageData||x.imageUrl||'')+'" alt="'+esc(x.title||'Church flyer')+'" loading="lazy"><div class="flyer-card-info"><b>'+esc(x.title||'Church flyer')+'</b><small>'+esc(date)+'</small></div></article>';
+   return '<article class="flyer-card" onclick="ccOpenFlyer(&quot;'+esc(x.id)+'&quot;)"><img src="'+esc(x.imageData||x.imageUrl||'')+'" alt="'+esc(x.title||'Church flyer')+'" loading="lazy"><div class="flyer-card-info"><b>'+esc(x.title||'Church flyer')+'</b><small>'+esc(date)+'</small></div><div class="flyer-card-actions"><button type="button" onclick="event.stopPropagation();ccOpenFlyer(&quot;'+esc(x.id)+'&quot;)">Open flyer</button><button type="button" onclick="event.stopPropagation();ccDownloadFlyer(&quot;'+esc(x.id)+'&quot;)">↓ Download</button></div></article>';
   }).join('');
  }catch(e){
   host.innerHTML='<div class="empty-state"><b>Flyers could not be loaded</b><p>'+esc(e.code||e.message||'Please check your connection.')+'</p></div>';
   console.warn('Flyer gallery load failed:',e);
  }
+}
+async function ccGetFlyer(id){
+ const doc=await window.ccDb.collection('flyers').doc(id).get();
+ if(!doc.exists)throw new Error('This flyer is no longer available.');
+ return {id:doc.id,...doc.data()};
+}
+async function ccOpenFlyer(id){
+ try{
+  const flyer=await ccGetFlyer(id),src=flyer.imageData||flyer.imageUrl||'';
+  if(!src)throw new Error('The flyer image is unavailable.');
+  document.getElementById('flyerViewerTitle').textContent=flyer.title||'Church flyer';
+  const img=document.getElementById('flyerViewerImage');img.src=src;img.alt=flyer.title||'Church flyer';
+  document.getElementById('flyerViewerDownload').onclick=()=>ccDownloadFlyer(id);
+  document.getElementById('flyerViewer').classList.add('open');
+  document.body.style.overflow='hidden';
+ }catch(e){alert(e.message||'Could not open this flyer.')}
+}
+function ccCloseFlyer(){
+ document.getElementById('flyerViewer').classList.remove('open');
+ document.getElementById('flyerViewerImage').src='';
+ document.body.style.overflow='';
+}
+async function ccDownloadFlyer(id){
+ try{
+  const flyer=await ccGetFlyer(id),src=flyer.imageData||flyer.imageUrl||'';
+  if(!src)throw new Error('The flyer image is unavailable.');
+  const safe=(flyer.title||'church-flyer').replace(/[^a-z0-9_-]+/gi,'-').replace(/^-|-$/g,'').slice(0,60)||'church-flyer';
+  const link=document.createElement('a');link.href=src;link.download=safe+'.jpg';link.style.display='none';
+  document.body.appendChild(link);link.click();link.remove();
+ }catch(e){alert(e.message||'Could not download this flyer.')}
 }
 async function ccCompressFlyerImage(file){
  const loadImage=async()=>{
