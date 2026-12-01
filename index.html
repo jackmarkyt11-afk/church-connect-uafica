@@ -730,7 +730,7 @@ async function ccEditContent(type,id){
    await window.ccDb.collection('flyers').doc(id).update({title:title.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:window.ccAuth.currentUser.uid});
    await Promise.all([ccLoadFlyers(false),ccLoadFlyers(true),ccLoadAdminContent()]);
   }
-  if(type!=='flyer')document.getElementById('adminPage').scrollIntoView({behavior:'smooth',block:'start'});
+  if(type!=='flyer'){const form=document.getElementById('contentAdminTools');form.classList.remove('hidden');form.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>document.getElementById(type==='announcement'?'newAnnouncementTitle':'newEventTitle').focus({preventScroll:true}),350);}
  }catch(err){alert('Could not edit this item: '+(err.code||err.message))}
 }
 async function ccDeleteContent(type,id){
