@@ -364,6 +364,31 @@ html[data-theme="dark"] hr{border-color:#405547!important}
 html[data-theme="dark"] footer{color:#a8b7ad}
 @media(max-width:380px){.theme-toggle{font-size:11px;padding:8px 9px}}
 
+.flyer-caption-modal{position:fixed;inset:0;z-index:10020;background:rgba(5,22,11,.66);display:none;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(5px)}
+.flyer-caption-modal.open{display:flex}
+.flyer-caption-dialog{width:min(100%,460px);background:#fff;border:1px solid #dcebe0;border-radius:22px;padding:22px;box-shadow:0 24px 70px #001b0c55;animation:flyerCaptionIn .2s ease-out}
+@keyframes flyerCaptionIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.flyer-caption-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:20px}
+.flyer-caption-eyebrow{font-size:10px;font-weight:900;letter-spacing:1.5px;color:#078b35}
+.flyer-caption-heading h2{font-size:21px;color:#174329;margin:5px 0}
+.flyer-caption-heading p{font-size:12px;color:#718078;margin:0;line-height:1.5}
+.flyer-caption-x{border:0;border-radius:50%;width:34px;height:34px;background:#eef6f0;color:#315b3d;font-size:22px;flex:none}
+.flyer-caption-dialog label{display:block;font-size:12px;font-weight:850;color:#244a30;margin-bottom:7px}
+.flyer-caption-dialog textarea{width:100%;min-height:112px;resize:vertical;border:1px solid #cbded0;border-radius:13px;padding:13px;background:#fbfdfb;color:#183d27;font:inherit;font-size:14px;line-height:1.5;outline:none}
+.flyer-caption-dialog textarea:focus{border-color:#078b35;box-shadow:0 0 0 3px #078b351a}
+.flyer-caption-hint{font-size:10px;color:#819087;text-align:right;margin-top:6px}
+.flyer-caption-status{min-height:20px;font-size:12px;color:#087b31;margin-top:10px}
+.flyer-caption-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:12px}
+.flyer-caption-actions button{border:0;border-radius:11px;padding:11px 16px;font-size:12px;font-weight:850}
+.flyer-caption-cancel{background:#eef3ef;color:#385342}
+.flyer-caption-save{background:#078b35;color:#fff;box-shadow:0 4px 10px #078b3526}
+.flyer-caption-save:disabled{opacity:.65}
+html[data-theme="dark"] .flyer-caption-dialog{background:#17251b;border-color:#3b5542}
+html[data-theme="dark"] .flyer-caption-heading h2,html[data-theme="dark"] .flyer-caption-dialog label{color:#e3f2e6}
+html[data-theme="dark"] .flyer-caption-heading p,html[data-theme="dark"] .flyer-caption-hint{color:#a8b7ad}
+html[data-theme="dark"] .flyer-caption-dialog textarea{background:#101a13;color:#e3f2e6;border-color:#405547}
+html[data-theme="dark"] .flyer-caption-x,html[data-theme="dark"] .flyer-caption-cancel{background:#294333;color:#d8f2df}
+@media(max-width:380px){.flyer-caption-dialog{padding:17px;border-radius:18px}.flyer-caption-heading h2{font-size:19px}.flyer-caption-actions button{padding:11px 13px}}
 </style></head>
 <body>
 <header>
@@ -445,6 +470,16 @@ html[data-theme="dark"] footer{color:#a8b7ad}
     <div id="superAdminMemberList"></div>
    </div>
   </section>
+ </div>
+ <div id="flyerCaptionModal" class="flyer-caption-modal" role="dialog" aria-modal="true" aria-labelledby="flyerCaptionHeading">
+  <div class="flyer-caption-dialog">
+   <div class="flyer-caption-heading"><div><span class="flyer-caption-eyebrow">FLYER MANAGEMENT</span><h2 id="flyerCaptionHeading">Edit flyer caption</h2><p>Update the title members see with this flyer.</p></div><button type="button" class="flyer-caption-x" onclick="ccCloseFlyerCaption()" aria-label="Close">×</button></div>
+   <label for="flyerCaptionInput">Flyer caption</label>
+   <textarea id="flyerCaptionInput" rows="4" maxlength="180" placeholder="Enter a clear caption for this flyer"></textarea>
+   <div class="flyer-caption-hint">Keep it short and clear · Maximum 180 characters</div>
+   <div id="flyerCaptionStatus" class="flyer-caption-status" role="status" aria-live="polite"></div>
+   <div class="flyer-caption-actions"><button type="button" class="flyer-caption-cancel" onclick="ccCloseFlyerCaption()">Cancel</button><button type="button" id="flyerCaptionSave" class="flyer-caption-save" onclick="ccSaveFlyerCaption()">Save changes</button></div>
+  </div>
  </div>
  <div id="flyerViewer" class="flyer-viewer" role="dialog" aria-modal="true" aria-label="Church flyer preview">
   <div class="flyer-viewer-head"><b id="flyerViewerTitle">Church flyer</b><button class="flyer-viewer-close" onclick="ccCloseFlyer()" aria-label="Close">×</button></div>
@@ -833,12 +868,36 @@ async function ccEditContent(type,id){
    document.getElementById('eventSaveButton').textContent='Save event changes';document.getElementById('eventCancelButton').classList.remove('hidden');
    document.getElementById('eventAdminMessage').textContent='Editing: '+(x.title||'event');
   }else{
-   const title=prompt('Edit flyer caption / title:',x.title||'');if(title===null)return;if(!title.trim()){alert('Flyer title cannot be empty.');return}
-   await window.ccDb.collection('flyers').doc(id).update({title:title.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:window.ccAuth.currentUser.uid});
-   await Promise.all([ccLoadFlyers(false),ccLoadFlyers(true),ccLoadAdminContent()]);
+   ccEditingFlyerId=id;
+   document.getElementById('flyerCaptionInput').value=x.title||'';
+   document.getElementById('flyerCaptionStatus').textContent='';
+   document.getElementById('flyerCaptionModal').classList.add('open');
+   document.getElementById('flyerCaptionInput').focus();
   }
   if(type!=='flyer'){const form=document.getElementById('contentAdminTools');form.classList.remove('hidden');const target=document.getElementById(type==='announcement'?'newAnnouncementTitle':'newEventTitle');const accordion=target.closest('details');if(accordion)accordion.open=true;form.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>target.focus({preventScroll:true}),350);}
  }catch(err){alert('Could not edit this item: '+(err.code||err.message))}
+}
+let ccEditingFlyerId=null;
+function ccCloseFlyerCaption(){
+ const modal=document.getElementById('flyerCaptionModal');
+ if(modal)modal.classList.remove('open');
+ ccEditingFlyerId=null;
+}
+async function ccSaveFlyerCaption(){
+ if(!ccHasAdminAccess()||!ccEditingFlyerId)return;
+ const input=document.getElementById('flyerCaptionInput');
+ const status=document.getElementById('flyerCaptionStatus');
+ const save=document.getElementById('flyerCaptionSave');
+ const title=input.value.trim();
+ if(!title){status.textContent='Please enter a caption before saving.';input.focus();return}
+ save.disabled=true;save.textContent='Saving…';status.textContent='Saving your changes…';
+ try{
+  await window.ccDb.collection('flyers').doc(ccEditingFlyerId).update({title,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:window.ccAuth.currentUser.uid});
+  status.textContent='Flyer caption updated successfully.';
+  await Promise.all([ccLoadFlyers(false),ccLoadFlyers(true),ccLoadAdminContent()]);
+  setTimeout(ccCloseFlyerCaption,650);
+ }catch(err){status.textContent='Could not save caption: '+(err.code||err.message)}
+ finally{save.disabled=false;save.textContent='Save changes'}
 }
 async function ccDeleteContent(type,id){
  if(!ccHasAdminAccess())return;
