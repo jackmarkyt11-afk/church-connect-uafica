@@ -129,6 +129,50 @@ nav button.active{box-shadow:inset 0 0 0 1px #078b3514}
  #app>section.card{padding:24px}
 }
 
+
+/* Church logo watermark and editorial content cards */
+#app>section.card{position:relative;isolation:isolate}
+#app>section.card:after{
+ content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+ background-image:var(--church-logo-watermark);background-repeat:no-repeat;
+ background-position:right 24px center;background-size:min(62%,260px);
+ opacity:.055;
+}
+#app>section.card>*{position:relative;z-index:1}
+#app>section.card>h2,#app>section.card>p,#app>section.card>input,#app>section.card>div{z-index:1}
+#announcementList,#eventList{display:grid;gap:14px;margin-top:16px}
+.news-card{
+ position:relative;overflow:hidden;padding:18px!important;margin:0!important;
+ border:1px solid #dcebe0!important;border-radius:19px!important;
+ background:linear-gradient(145deg,#fff 0%,#f5faf6 100%)!important;
+ box-shadow:0 7px 20px #153b2010!important;
+}
+.news-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--green),#83c99a)}
+.news-card-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:13px}
+.news-icon{width:32px;height:32px;border-radius:11px;background:#e6f5ea;color:var(--green);display:grid;place-items:center;font-size:18px}
+.news-kicker{font-size:10px;letter-spacing:1.05px;font-weight:850;color:var(--green)}
+.news-date{margin-left:auto;font-size:10px;color:var(--muted);font-weight:650}
+.news-card h3{font-size:18px;line-height:1.3;letter-spacing:-.3px;color:#183c25;margin:0 0 9px}
+.news-copy{font-size:13px;line-height:1.7;color:#526158;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.news-footer{display:flex;align-items:center;gap:7px;border-top:1px solid #e6eee8;margin-top:16px;padding-top:11px;color:#89968d;font-size:10px;font-weight:700;letter-spacing:.3px}
+.news-brand-dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 0 4px #078b3515}
+.event-card{padding:18px!important}
+.event-card-main{display:flex;align-items:center;gap:13px}
+.event-date-tile{width:58px;min-width:58px;height:66px;border-radius:15px;background:linear-gradient(155deg,var(--green),var(--green2));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 5px 13px #078b3526}
+.event-date-tile b{font-size:25px;line-height:1;font-weight:850}
+.event-date-tile span{font-size:10px;letter-spacing:1px;font-weight:800;margin-top:5px}
+.event-title-wrap{min-width:0}
+.event-title-wrap h3{margin:4px 0 3px;font-size:17px}
+.event-date-line{font-size:11px;color:var(--muted)}
+.event-description{margin-top:14px}
+.event-details{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.event-details span{display:flex;align-items:center;gap:6px;background:#eaf5ed;color:#315a3c;border-radius:10px;padding:8px 10px;font-size:11px;font-weight:700}
+.event-details i{font-style:normal;color:var(--green);font-size:15px}
+.empty-state{padding:28px 16px;text-align:center;border:1px dashed #cbded0;border-radius:17px;background:#f7fbf8}
+.empty-state .empty-icon{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 10px;border-radius:14px;background:#e5f4e9;color:var(--green);font-size:21px}
+.empty-state b{display:block;color:#234b2e;font-size:14px}
+.empty-state p{margin:5px 0 0;color:var(--muted);font-size:12px}
+
 </style></head>
 <body>
 <header>
@@ -333,12 +377,42 @@ function selectAssembly(n){selected=n;showPage('profile')}
 function renderProfile(){let a=assemblies[selected-1];document.getElementById('profileContent').innerHTML=`<span class="pill">ASSEMBLY ${a.number} OF 100</span><h2 style="margin-top:12px">${esc(a.name)}</h2><p class="muted">${esc(a.district||'District not provided')} · ${esc(a.location||'Location not provided')}</p><div class="contact"><b>Assembly leader</b><p>${esc(a.leader||'Not yet registered')}</p><p>${a.phone?`☎ ${esc(a.phone)}`:'Phone not provided'}</p></div><div class="contact"><b>Assistant leader</b><p>${esc(a.assistant||'Not yet registered')}</p><p>${a.assistantPhone?`☎ ${esc(a.assistantPhone)}`:'Phone not provided'}</p></div><p class="muted">Email: ${esc(a.email||'Not provided')}</p><div class="row"><button class="outline" ${selected===1?'disabled':''} onclick="selected--;renderProfile()">Previous</button><button class="primary" ${selected===100?'disabled':''} onclick="selected++;renderProfile()">Next assembly</button></div>`}
 function loadEditor(){let n=Number(document.getElementById('editSelect').value||1);selected=n;let a=assemblies[n-1];let fields=[['name','Assembly name'],['district','Province / District'],['location','Physical location'],['leader',"Leader's full name"],['phone',"Leader's phone number"],['assistant',"Assistant leader's name"],['assistantPhone',"Assistant's phone number"],['email','Email address']];document.getElementById('editor').innerHTML=fields.map(([k,l])=>`<div class="field"><label>${l.toUpperCase()}</label><input data-field="${k}" value="${esc(a[k])}" placeholder="${l}"></div>`).join('')+`<button class="primary" style="width:100%" onclick="saveEditor()">Save assembly details</button>`}
 function saveEditor(){if(!ccHasAdminAccess()){alert('Administrator access required.');return}let n=Number(document.getElementById('editSelect').value);document.querySelectorAll('#editor input').forEach(i=>assemblies[n-1][i.dataset.field]=i.value.trim());save();renderList();alert('Assembly details saved on this device.')}
-async function ccLoadAnnouncements(){const el=document.getElementById('announcementList');try{const snap=await window.ccDb.collection('announcements').where('published','==',true).get();el.innerHTML=snap.docs.map(d=>{const x=d.data()||{};return '<article class="contact"><b>'+esc(x.title||'Announcement')+'</b><p>'+esc(x.message||'')+'</p></article>'}).join('')||'<p class="muted">There are no published announcements yet.</p>'}catch(e){el.innerHTML='<p class="muted">Could not load announcements: '+esc(e.code||e.message)+'</p>'}}
-async function ccLoadEvents(){const el=document.getElementById('eventList');try{const snap=await window.ccDb.collection('events').where('published','==',true).get();el.innerHTML=snap.docs.map(d=>{const x=d.data()||{};return '<article class="contact"><b>'+esc(x.title||'Church event')+'</b><p>'+esc(x.description||'')+'</p><p>'+esc(x.date||'')+' · '+esc(x.time||'')+'</p><p>'+esc(x.venue||'Venue to be announced')+'</p></article>'}).join('')||'<p class="muted">There are no published events yet.</p>'}catch(e){el.innerHTML='<p class="muted">Could not load events: '+esc(e.code||e.message)+'</p>'}}
+async function ccLoadAnnouncements(){
+ const el=document.getElementById('announcementList');
+ try{
+  const snap=await window.ccDb.collection('announcements').where('published','==',true).get();
+  const items=snap.docs.map(d=>({id:d.id,...(d.data()||{})})).sort((a,b)=>{
+   const ta=a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0;
+   const tb=b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0;
+   return tb-ta;
+  });
+  el.innerHTML=items.map(x=>{
+   const stamp=x.createdAt&&x.createdAt.toDate?x.createdAt.toDate():null;
+   const date=stamp?stamp.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'CHURCH UPDATE';
+   return '<article class="news-card announcement-card"><div class="news-card-top"><span class="news-icon">✦</span><span class="news-kicker">OFFICIAL ANNOUNCEMENT</span><span class="news-date">'+esc(date)+'</span></div><h3>'+esc(x.title||'Church announcement')+'</h3><p class="news-copy">'+esc(x.message||'')+'</p><div class="news-footer"><span class="news-brand-dot"></span><span>U.A.F.I.C.A. · Church Connect</span></div></article>';
+  }).join('')||'<div class="empty-state"><span class="empty-icon">✦</span><b>No announcements yet</b><p>Church updates and important messages will appear here.</p></div>';
+ }catch(e){el.innerHTML='<p class="muted">Could not load announcements: '+esc(e.code||e.message)+'</p>'}
+}
+async function ccLoadEvents(){
+ const el=document.getElementById('eventList');
+ try{
+  const snap=await window.ccDb.collection('events').where('published','==',true).get();
+  const items=snap.docs.map(d=>({id:d.id,...(d.data()||{})})).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+  el.innerHTML=items.map(x=>{
+   const dt=x.date?new Date(x.date+'T00:00:00') : null;
+   const valid=dt&&!Number.isNaN(dt.getTime());
+   const day=valid?dt.toLocaleDateString(undefined,{day:'2-digit'}):'—';
+   const month=valid?dt.toLocaleDateString(undefined,{month:'short'}).toUpperCase():'DATE';
+   const dateText=valid?dt.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Date to be announced';
+   return '<article class="news-card event-card"><div class="event-card-main"><div class="event-date-tile"><b>'+esc(day)+'</b><span>'+esc(month)+'</span></div><div class="event-title-wrap"><span class="news-kicker">CHURCH EVENT</span><h3>'+esc(x.title||'Church event')+'</h3><span class="event-date-line">'+esc(dateText)+'</span></div></div>'+(x.description?'<p class="news-copy event-description">'+esc(x.description)+'</p>':'')+'<div class="event-details">'+(x.time?'<span><i>◷</i>'+esc(x.time)+'</span>':'')+'<span><i>⌖</i>'+esc(x.venue||'Venue to be announced')+'</span></div><div class="news-footer"><span class="news-brand-dot"></span><span>U.A.F.I.C.A. · Church Connect</span></div></article>';
+  }).join('')||'<div class="empty-state"><span class="empty-icon">▣</span><b>No events scheduled yet</b><p>Upcoming services, gatherings and church activities will appear here.</p></div>';
+ }catch(e){el.innerHTML='<p class="muted">Could not load events: '+esc(e.code||e.message)+'</p>'}
+}
 function ccSetupEventVenue(){const sel=document.getElementById('newEventVenue');if(sel)sel.innerHTML='<option value="">Select an assembly</option>'+assemblies.map(a=>'<option value="'+esc(a.name)+'">'+esc(a.name)+'</option>').join('')}
 async function ccSaveAnnouncement(){if(!ccHasAdminAccess())return;const title=document.getElementById('newAnnouncementTitle').value.trim(),message=document.getElementById('newAnnouncementMessage').value.trim(),out=document.getElementById('announcementAdminMessage');if(!title||!message){out.textContent='Enter both a title and message.';return}try{await window.ccDb.collection('announcements').add({title,message,published:true,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:window.ccAuth.currentUser.uid});document.getElementById('newAnnouncementTitle').value='';document.getElementById('newAnnouncementMessage').value='';out.textContent='Announcement published.';ccLoadAnnouncements()}catch(e){out.textContent='Could not publish: '+(e.code||e.message)}}
 async function ccSaveEvent(){if(!ccHasAdminAccess())return;const title=document.getElementById('newEventTitle').value.trim(),description=document.getElementById('newEventDescription').value.trim(),date=document.getElementById('newEventDate').value,time=document.getElementById('newEventTime').value,venue=document.getElementById('newEventCustomVenue').value.trim()||document.getElementById('newEventVenue').value,out=document.getElementById('eventAdminMessage');if(!title||!date||!venue){out.textContent='Enter an event title, date and venue.';return}try{await window.ccDb.collection('events').add({title,description,date,time,venue,published:true,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:window.ccAuth.currentUser.uid});['newEventTitle','newEventDescription','newEventDate','newEventTime','newEventCustomVenue'].forEach(id=>document.getElementById(id).value='');document.getElementById('newEventVenue').value='';out.textContent='Event published.';ccLoadEvents()}catch(e){out.textContent='Could not publish: '+(e.code||e.message)}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+try{const churchLogo=document.querySelector('header .brand .logo');if(churchLogo&&churchLogo.src)document.documentElement.style.setProperty('--church-logo-watermark','url("'+churchLogo.src+'")')}catch(e){console.warn('Church logo watermark unavailable',e)}
 setupLeadership();save();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
