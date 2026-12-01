@@ -339,7 +339,7 @@ nav button.active{box-shadow:inset 0 0 0 1px #078b3514}
    <div id="leaderAdminList"></div></div>
    <div id="contentAdminTools" class="hidden"><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h2>Manage announcements</h2><div class="field"><label>TITLE</label><input id="newAnnouncementTitle" placeholder="Announcement title"></div><div class="field"><label>MESSAGE</label><textarea id="newAnnouncementMessage" placeholder="Write your announcement"></textarea></div><button id="announcementSaveButton" class="primary" style="width:100%" onclick="ccSaveAnnouncement()">Publish announcement</button><button id="announcementCancelButton" class="outline hidden" style="width:100%;margin-top:7px" onclick="ccCancelAnnouncementEdit()">Cancel editing</button><div class="muted" id="announcementAdminMessage"></div><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h2>Manage church events</h2><div class="field"><label>EVENT TITLE</label><input id="newEventTitle" placeholder="Event title"></div><div class="field"><label>DESCRIPTION</label><textarea id="newEventDescription" placeholder="Event details"></textarea></div><div class="field"><label>DATE</label><input id="newEventDate" type="date"></div><div class="field"><label>TIME</label><input id="newEventTime" type="time"></div><div class="field"><label>VENUE / ASSEMBLY</label><select id="newEventVenue"></select></div><div class="field"><label>OR OTHER VENUE</label><input id="newEventCustomVenue" placeholder="Optional custom venue"></div><button id="eventSaveButton" class="primary" style="width:100%" onclick="ccSaveEvent()">Publish event</button><button id="eventCancelButton" class="outline hidden" style="width:100%;margin-top:7px" onclick="ccCancelEventEdit()">Cancel editing</button><div class="muted" id="eventAdminMessage"></div></div>
    <div id="contentManagementPanel" class="admin-form">
-    <h2>Published content management</h2><p class="muted">Edit or remove announcements, events and flyers already published.</p>
+    <h2>Published content management</h2><p class="muted">Edit or remove announcements, events and flyers already published.</p><input id="adminFlyerReplacementFile" type="file" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="ccReplaceFlyerImage()">
     <h3>Announcements</h3><div id="adminAnnouncementList" class="admin-content-list"><p class="muted">Loading…</p></div>
     <hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>Church events</h3><div id="adminEventList" class="admin-content-list"><p class="muted">Loading…</p></div>
     <hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>Flyers</h3><div id="adminFlyerList" class="admin-content-list"><p class="muted">Loading…</p></div>
@@ -747,19 +747,19 @@ async function ccDeleteContent(type,id){
 }
 function ccReplaceFlyer(id){
  if(!ccHasAdminAccess())return;
- ccEditingFlyerId=id;const input=document.getElementById('flyerFile');input.click();
+ ccEditingFlyerId=id;const input=document.getElementById('adminFlyerReplacementFile');input.value='';input.click();
 }
 async function ccReplaceFlyerImage(){
  if(!ccHasAdminAccess()||!ccEditingFlyerId)return;
- const id=ccEditingFlyerId,file=document.getElementById('flyerFile').files[0],status=document.getElementById('flyerUploadStatus');
+ const id=ccEditingFlyerId,file=document.getElementById('adminFlyerReplacementFile').files[0],status=document.getElementById('flyerUploadStatus');
  if(!file)return;
- if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>8*1024*1024){status.textContent='Choose a JPG, PNG or WEBP image smaller than 8 MB.';document.getElementById('flyerFile').value='';ccEditingFlyerId=null;return}
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>8*1024*1024){status.textContent='Choose a JPG, PNG or WEBP image smaller than 8 MB.';document.getElementById('adminFlyerReplacementFile').value='';ccEditingFlyerId=null;return}
  try{
   status.textContent='Preparing replacement image…';const imageData=await ccCompressFlyerImage(file);
   await window.ccDb.collection('flyers').doc(id).update({imageData,imageType:'image/jpeg',updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:window.ccAuth.currentUser.uid});
   status.textContent='Flyer image replaced successfully.';await Promise.all([ccLoadFlyers(false),ccLoadFlyers(true),ccLoadAdminContent()]);
  }catch(err){status.textContent='Could not replace image: '+(err.code||err.message)}
- finally{ccEditingFlyerId=null;document.getElementById('flyerFile').value=''}
+ finally{ccEditingFlyerId=null;document.getElementById('adminFlyerReplacementFile').value=''}
 }
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
