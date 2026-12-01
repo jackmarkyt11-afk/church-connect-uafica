@@ -246,9 +246,9 @@ nav button.active{box-shadow:inset 0 0 0 1px #078b3514}
   <section id="announcementsPage" class="card hidden"><h2>Church announcements</h2><p class="muted">Updates and messages from the church.</p><div id="announcementList"><p class="muted">Loading announcements…</p></div></section>
   <section id="eventsPage" class="card hidden"><h2>Church events</h2><p class="muted">Upcoming services, gatherings and church activities.</p><div id="eventList"><p class="muted">Loading events…</p></div></section>
   <section id="adminPage" class="card hidden">
-   <h2>Super Admin panel</h2><p class="muted" id="cloudStatus">Cloud sync: not connected yet.</p><div class="notice">Assembly information is synchronised with Firebase when cloud access is available.</div>
-   <div class="field"><label>SELECT ASSEMBLY TO EDIT</label><select id="editSelect" onchange="loadEditor()"></select></div>
-   <div id="editor"></div>
+   <div class="admin-section admin-intro"><h2>Super Admin panel</h2><p class="muted" id="cloudStatus">Cloud sync: not connected yet.</p><div class="notice">Assembly information is synchronised with Firebase when cloud access is available.</div>
+   </div><div class="admin-section"><div class="field"><label>SELECT ASSEMBLY TO EDIT</label><select id="editSelect" onchange="loadEditor()"></select></div>
+   <div id="editor"></div></div><div class="admin-section">
    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
    <h2>Manage church leadership</h2>
    <p class="muted">Add up to 50 people under each position. Only the Super Admin can add or remove entries.</p>
@@ -261,7 +261,7 @@ nav button.active{box-shadow:inset 0 0 0 1px #078b3514}
     <button class="primary" style="width:100%" onclick="addLeader()">Add person to directory</button>
     <div class="muted" id="leaderAdminMessage" style="margin-top:8px"></div>
    </div>
-   <div id="leaderAdminList"></div>
+   <div id="leaderAdminList"></div></div>
    <div id="contentAdminTools" class="hidden"><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h2>Manage announcements</h2><div class="field"><label>TITLE</label><input id="newAnnouncementTitle" placeholder="Announcement title"></div><div class="field"><label>MESSAGE</label><textarea id="newAnnouncementMessage" placeholder="Write your announcement"></textarea></div><button class="primary" style="width:100%" onclick="ccSaveAnnouncement()">Publish announcement</button><div class="muted" id="announcementAdminMessage"></div><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h2>Manage church events</h2><div class="field"><label>EVENT TITLE</label><input id="newEventTitle" placeholder="Event title"></div><div class="field"><label>DESCRIPTION</label><textarea id="newEventDescription" placeholder="Event details"></textarea></div><div class="field"><label>DATE</label><input id="newEventDate" type="date"></div><div class="field"><label>TIME</label><input id="newEventTime" type="time"></div><div class="field"><label>VENUE / ASSEMBLY</label><select id="newEventVenue"></select></div><div class="field"><label>OR OTHER VENUE</label><input id="newEventCustomVenue" placeholder="Optional custom venue"></div><button class="primary" style="width:100%" onclick="ccSaveEvent()">Publish event</button><div class="muted" id="eventAdminMessage"></div></div>
    <div id="superAdminTools" class="hidden">
     <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
@@ -415,6 +415,7 @@ function loadEditor(){let n=Number(document.getElementById('editSelect').value||
 function saveEditor(){if(!ccHasAdminAccess()){alert('Administrator access required.');return}let n=Number(document.getElementById('editSelect').value);document.querySelectorAll('#editor input').forEach(i=>assemblies[n-1][i.dataset.field]=i.value.trim());save();renderList();alert('Assembly details saved on this device.')}
 async function ccLoadAnnouncements(){
  const el=document.getElementById('announcementList');
+ const logoSrc=esc(document.querySelector('header .brand .logo')?.src||'');
  try{
   const snap=await window.ccDb.collection('announcements').where('published','==',true).get();
   const items=snap.docs.map(d=>({id:d.id,...(d.data()||{})})).sort((a,b)=>{
@@ -425,7 +426,7 @@ async function ccLoadAnnouncements(){
   el.innerHTML=items.map(x=>{
    const stamp=x.createdAt&&x.createdAt.toDate?x.createdAt.toDate():null;
    const date=stamp?stamp.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'CHURCH UPDATE';
-   return '<article class="news-card announcement-card"><div class="news-card-top"><span class="news-icon"><img class="news-logo" src="${esc(document.querySelector('header .brand .logo')?.src||'')}" alt="U.A.F.I.C.A. logo"></span><span class="news-kicker">OFFICIAL ANNOUNCEMENT</span><span class="news-date">'+esc(date)+'</span></div><h3>'+esc(x.title||'Church announcement')+'</h3><p class="news-copy">'+esc(x.message||'')+'</p><div class="news-footer"><span class="news-brand-dot"></span><span>U.A.F.I.C.A. · Church Connect</span></div></article>';
+   return '<article class="news-card announcement-card"><div class="news-card-top"><span class="news-icon"><img class="news-logo" src="'+logoSrc+'" alt="U.A.F.I.C.A. logo"></span><span class="news-kicker">OFFICIAL ANNOUNCEMENT</span><span class="news-date">'+esc(date)+'</span></div><h3>'+esc(x.title||'Church announcement')+'</h3><p class="news-copy">'+esc(x.message||'')+'</p><div class="news-footer"><span class="news-brand-dot"></span><span>U.A.F.I.C.A. · Church Connect</span></div></article>';
   }).join('')||'<div class="empty-state"><span class="empty-icon">U</span><b>No announcements yet</b><p>Church updates and important messages will appear here.</p></div>';
  }catch(e){el.innerHTML='<p class="muted">Could not load announcements: '+esc(e.code||e.message)+'</p>'}
 }
