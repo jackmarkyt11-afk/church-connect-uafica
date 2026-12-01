@@ -877,7 +877,6 @@ async function ccEditContent(type,id){
   if(type!=='flyer'){const form=document.getElementById('contentAdminTools');form.classList.remove('hidden');const target=document.getElementById(type==='announcement'?'newAnnouncementTitle':'newEventTitle');const accordion=target.closest('details');if(accordion)accordion.open=true;form.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>target.focus({preventScroll:true}),350);}
  }catch(err){alert('Could not edit this item: '+(err.code||err.message))}
 }
-let ccEditingFlyerId=null;
 function ccCloseFlyerCaption(){
  const modal=document.getElementById('flyerCaptionModal');
  if(modal)modal.classList.remove('open');
