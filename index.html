@@ -272,6 +272,7 @@ nav button.active{box-shadow:inset 0 0 0 1px #078b3514}
 .news-icon{overflow:hidden;padding:5px;background:#e6f5ea}
 .news-icon .news-logo{display:block;width:100%;height:100%;object-fit:contain;border-radius:6px}
 @media(max-width:380px){#adminPage>.admin-section,#adminPage>#contentAdminTools,#adminPage>#superAdminTools{padding:14px 12px}#directoryPage .assembly{padding:12px 9px;gap:9px}}
+.home-rotators{display:grid;grid-template-columns:1fr;gap:13px}.home-rotator{border-radius:19px;padding:15px;background:linear-gradient(145deg,#fff,#f0f8f2);border:1px solid #dcebe0;box-shadow:0 8px 22px #153b2010;overflow:hidden}.event-rotator{background:linear-gradient(145deg,#f5fbf6,#e8f5eb)}.home-rotator-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}.home-rotator-head>div{flex:1;min-width:0}.home-rotator-icon{width:38px;height:38px;flex:0 0 38px;border-radius:13px;background:#078b35;color:#fff;display:grid;place-items:center;font-size:20px}.event-rotator .home-rotator-icon{background:#174d2c}.home-rotator-head .home-eyebrow{font-size:9px}.home-rotator-head h2{font-size:16px;margin:3px 0 0;color:#173d25}.home-rotator-head>button{border:0;background:#e1f2e5;color:#087b31;border-radius:20px;padding:8px 10px;font-size:10px;font-weight:850}.home-rotator-slide{min-height:116px;border-radius:14px;padding:15px;background:linear-gradient(135deg,#087b31,#075d29);color:#fff;display:flex;flex-direction:column;justify-content:space-between;animation:homeSlideIn .4s ease}.event-rotator .home-rotator-slide{background:linear-gradient(135deg,#174d2c,#0b3820)}.home-rotator-slide h3{font-size:18px;line-height:1.2;margin:0 0 8px;color:#fff}.home-rotator-slide p{font-size:11px;line-height:1.55;color:#e7f5e9;margin:0;white-space:pre-line}.home-rotator-meta{font-size:9px;color:#ccebd3;font-weight:800;margin-top:12px;letter-spacing:.3px}.home-rotator-empty{min-height:86px;display:grid;place-items:center;text-align:center;color:#fff;font-size:12px}.home-rotator-dots{display:flex;justify-content:center;gap:6px;padding-top:10px}.home-rotator-dots button{width:7px;height:7px;min-height:7px;border:0;border-radius:10px;padding:0;background:#bfd8c5}.home-rotator-dots button.active{width:22px;background:#078b35}@keyframes homeSlideIn{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media(min-width:650px){.home-rotators{grid-template-columns:1fr 1fr}}
 </style></head>
 <body>
 <header>
@@ -298,8 +299,7 @@ nav button.active{box-shadow:inset 0 0 0 1px #078b3514}
   <div class="tabs" id="mainTabs"><button class="active" data-page="home" onclick="showPage('home')">Home</button><button data-page="directory" onclick="showPage('directory')">Assemblies</button><button data-page="leadership" onclick="showPage('leadership')">Leadership</button><button data-page="announcements" onclick="showPage('announcements')">Announcements</button><button data-page="events" onclick="showPage('events')">Events</button><button data-page="profile" onclick="showPage('profile')">My selection</button><button data-page="admin" id="adminTab" class="hidden" onclick="showPage('admin')">Admin</button></div>
   <section id="homePage" class="home-page">
    <div class="home-welcome"><div class="home-eyebrow">U.A.F.I.C.A. · CHURCH CONNECT</div><h1>Stay connected.<br><span>Grow together.</span></h1><p>Your church updates, upcoming gatherings and important moments — all in one place.</p><button class="home-scroll-cue" onclick="document.getElementById(&quot;homeFlyersSection&quot;).scrollIntoView({behavior:&quot;smooth&quot;,block:&quot;start&quot;})">SCROLL DOWN TO EXPLORE <span>↓</span></button></div>
-   <div class="home-feature-wrap"><div class="home-section-heading"><div><span class="home-eyebrow">HAPPENING IN OUR CHURCH</span><h2>Featured updates</h2></div><span class="home-live-dot">LATEST UPDATES</span></div><div id="homeFeature" class="home-feature"><div class="home-feature-loading">Loading the latest church updates…</div></div><div id="homeFeatureDots" class="home-feature-dots"></div></div>
-   <div class="home-shortcuts"><button onclick="showPage('announcements')"><span class="home-shortcut-icon">✦</span><b>Announcements</b><small>Church news and updates</small></button><button onclick="showPage('events')"><span class="home-shortcut-icon">▣</span><b>Upcoming events</b><small>What is coming up</small></button></div>
+   <div class="home-rotators"><section class="home-rotator announcement-rotator"><div class="home-rotator-head"><span class="home-rotator-icon">✦</span><div><span class="home-eyebrow">CHURCH NEWS & UPDATES</span><h2>Announcements</h2></div><button onclick="showPage('announcements')">View all →</button></div><div id="homeAnnouncementSlide" class="home-rotator-slide"><div class="home-rotator-empty">Loading church announcements…</div></div><div id="homeAnnouncementDots" class="home-rotator-dots"></div></section><section class="home-rotator event-rotator"><div class="home-rotator-head"><span class="home-rotator-icon">▣</span><div><span class="home-eyebrow">WHAT IS COMING UP</span><h2>Upcoming events</h2></div><button onclick="showPage('events')">View all →</button></div><div id="homeEventSlide" class="home-rotator-slide"><div class="home-rotator-empty">Loading upcoming events…</div></div><div id="homeEventDots" class="home-rotator-dots"></div></section></div>
    <section id="homeFlyersSection" class="home-flyers"><div class="home-section-heading"><div><span class="home-eyebrow">SHARE THE MOMENT</span><h2>Church flyers</h2></div><button class="home-view-link" onclick="showPage('flyers')">View all →</button></div><div id="homeFlyerPreview" class="home-flyer-preview"><div class="home-flyer-placeholder"><span>✧</span><b>Church flyers will appear here</b><small>Event posters, programmes and special announcements</small></div></div></section>
    <div class="home-bottom-note">One church. Many assemblies. One family.</div>
   </section>
@@ -496,6 +496,7 @@ function renderProfile(){let a=assemblies[selected-1];document.getElementById('p
 function loadEditor(){let n=Number(document.getElementById('editSelect').value||1);selected=n;let a=assemblies[n-1];let fields=[['name','Assembly name'],['district','Province / District'],['location','Physical location'],['leader',"Leader's full name"],['phone',"Leader's phone number"],['assistant',"Assistant leader's name"],['assistantPhone',"Assistant's phone number"],['email','Email address']];document.getElementById('editor').innerHTML=fields.map(([k,l])=>`<div class="field"><label>${l.toUpperCase()}</label><input data-field="${k}" value="${esc(a[k])}" placeholder="${l}"></div>`).join('')+`<button class="primary" style="width:100%" onclick="saveEditor()">Save assembly details</button>`}
 function saveEditor(){if(!ccHasAdminAccess()){alert('Administrator access required.');return}let n=Number(document.getElementById('editSelect').value);document.querySelectorAll('#editor input').forEach(i=>assemblies[n-1][i.dataset.field]=i.value.trim());save();renderList();alert('Assembly details saved on this device.')}
 let ccHomeItems=[],ccHomeIndex=0,ccHomeTimer=null;
+let ccHomeAnnouncements=[],ccHomeEvents=[],ccHomeAnnouncementIndex=0,ccHomeEventIndex=0,ccHomeAnnouncementTimer=null,ccHomeEventTimer=null;
 async function ccLoadFlyers(homeOnly=false){
  const host=document.getElementById(homeOnly?'homeFlyerPreview':'flyerGallery');
  if(!host)return;
@@ -518,7 +519,7 @@ async function ccLoadFlyers(homeOnly=false){
   host.className=homeOnly?'home-flyer-grid':'flyer-gallery';
   host.innerHTML=visible.map(x=>{
    const date=x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'U.A.F.I.C.A.';
-   return '<article class="flyer-card" onclick="ccOpenFlyer(&quot;'+esc(x.id)+'&quot;)"><img src="'+esc(x.imageData||x.imageUrl||'')+'" alt="'+esc(x.title||'Church flyer')+'" loading="lazy"><div class="flyer-card-info"><b>'+esc(x.title||'Church flyer')+'</b><small>'+esc(date)+'</small></div><div class="flyer-card-actions"><button type="button" onclick="event.stopPropagation();ccOpenFlyer(&quot;'+esc(x.id)+'&quot;)">Open flyer</button><button type="button" onclick="event.stopPropagation();ccDownloadFlyer(&quot;'+esc(x.id)+'&quot;)">↓ Download</button></div></article>';
+   return '<article class="flyer-card"><img src="'+esc(x.imageData||x.imageUrl||'')+'" alt="'+esc(x.title||'Church flyer')+'" loading="lazy"><div class="flyer-card-info"><b>'+esc(x.title||'Church flyer')+'</b><small>'+esc(date)+'</small></div><div class="flyer-card-actions"><button type="button" onclick="ccOpenFlyer(&quot;'+esc(x.id)+'&quot;)">Open flyer</button><button type="button" onclick="ccDownloadFlyer(&quot;'+esc(x.id)+'&quot;)">↓ Download</button></div></article>';
   }).join('');
  }catch(e){
   host.innerHTML='<div class="empty-state"><b>Flyers could not be loaded</b><p>'+esc(e.code||e.message||'Please check your connection.')+'</p></div>';
@@ -551,8 +552,19 @@ async function ccDownloadFlyer(id){
   const flyer=await ccGetFlyer(id),src=flyer.imageData||flyer.imageUrl||'';
   if(!src)throw new Error('The flyer image is unavailable.');
   const safe=(flyer.title||'church-flyer').replace(/[^a-z0-9_-]+/gi,'-').replace(/^-|-$/g,'').slice(0,60)||'church-flyer';
-  const link=document.createElement('a');link.href=src;link.download=safe+'.jpg';link.style.display='none';
-  document.body.appendChild(link);link.click();link.remove();
+  const match=src.match(/^data:([^;,]+);base64,(.+)$/);
+  if(window.ChurchConnectFiles&&match){
+   const saved=window.ChurchConnectFiles.saveFlyer(match[2],match[1],safe+'.jpg');
+   if(saved)return;
+   throw new Error('Android could not save this flyer. Please try again.');
+  }
+  if(match){
+   const raw=atob(match[2]),bytes=new Uint8Array(raw.length);
+   for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+   const blob=new Blob([bytes],{type:match[1]||'image/jpeg'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+   link.href=url;link.download=safe+'.jpg';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);return;
+  }
+  const link=document.createElement('a');link.href=src;link.download=safe+'.jpg';link.target='_blank';document.body.appendChild(link);link.click();link.remove();
  }catch(e){alert(e.message||'Could not download this flyer.')}
 }
 async function ccCompressFlyerImage(file){
@@ -611,27 +623,32 @@ async function ccUploadFlyer(){
  }finally{button.disabled=false;button.textContent='Upload and publish flyer'}
 }
 async function ccLoadHomeContent(){
- const host=document.getElementById('homeFeature');if(!host)return;
+ const announcementHost=document.getElementById('homeAnnouncementSlide'),eventHost=document.getElementById('homeEventSlide');
+ if(!announcementHost||!eventHost)return;
  try{
   const [annSnap,eventSnap]=await Promise.all([window.ccDb.collection('announcements').where('published','==',true).get(),window.ccDb.collection('events').where('published','==',true).get()]);
-  const announcements=annSnap.docs.map(d=>({id:d.id,...(d.data()||{}),kind:'ANNOUNCEMENT'})).sort((a,b)=>(b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0)-(a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0));
+  ccHomeAnnouncements=annSnap.docs.map(d=>({id:d.id,...(d.data()||{})})).sort((a,b)=>(b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0)-(a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0));
   const today=new Date().toISOString().slice(0,10);
-  const events=eventSnap.docs.map(d=>({id:d.id,...(d.data()||{}),kind:'UPCOMING EVENT'})).filter(x=>!x.date||x.date>=today).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
-  ccHomeItems=[...announcements,...events].slice(0,8);ccHomeIndex=0;ccRenderHomeFeature();
-  if(ccHomeTimer)clearInterval(ccHomeTimer);
-  if(ccHomeItems.length>1)ccHomeTimer=setInterval(()=>{ccHomeIndex=(ccHomeIndex+1)%ccHomeItems.length;ccRenderHomeFeature()},6500);
- }catch(e){host.innerHTML='<div class="home-feature-empty">Church updates will appear here when available.</div>';console.warn('Home updates could not load:',e)}
+  ccHomeEvents=eventSnap.docs.map(d=>({id:d.id,...(d.data()||{})})).filter(x=>!x.date||x.date>=today).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+  ccHomeAnnouncementIndex=0;ccHomeEventIndex=0;ccRenderHomeRotators();
+  if(ccHomeAnnouncementTimer)clearInterval(ccHomeAnnouncementTimer);
+  if(ccHomeEventTimer)clearInterval(ccHomeEventTimer);
+  if(ccHomeAnnouncements.length>1)ccHomeAnnouncementTimer=setInterval(()=>{ccHomeAnnouncementIndex=(ccHomeAnnouncementIndex+1)%ccHomeAnnouncements.length;ccRenderHomeRotators()},5500);
+  if(ccHomeEvents.length>1)ccHomeEventTimer=setInterval(()=>{ccHomeEventIndex=(ccHomeEventIndex+1)%ccHomeEvents.length;ccRenderHomeRotators()},6500);
+ }catch(e){announcementHost.innerHTML='<div class="home-rotator-empty">Church announcements will appear here.</div>';eventHost.innerHTML='<div class="home-rotator-empty">Upcoming events will appear here.</div>';console.warn('Home updates could not load:',e)}
 }
-function ccRenderHomeFeature(){
- const host=document.getElementById('homeFeature'),dots=document.getElementById('homeFeatureDots');if(!host||!dots)return;
- if(!ccHomeItems.length){host.innerHTML='<div class="home-feature-empty"><div class="home-feature-kicker">WELCOME TO CHURCH CONNECT</div><h3>Stay connected with your church family</h3><p>New announcements and upcoming events will be featured here.</p></div>';dots.innerHTML='';return}
- const x=ccHomeItems[ccHomeIndex],isEvent=x.kind==='UPCOMING EVENT';
- const date=isEvent&&x.date?new Date(x.date+'T00:00:00').toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}):'Latest church update';
- host.innerHTML='<div class="home-feature-kicker">'+x.kind+'</div><div><h3>'+esc(x.title||(isEvent?'Church event':'Church announcement'))+'</h3><p>'+esc((isEvent?x.description:x.message)||'Tap to view more details.')+'</p></div><div class="home-feature-meta">'+esc(isEvent?date:'U.A.F.I.C.A. · CHURCH CONNECT')+(isEvent&&x.venue?' · '+esc(x.venue):'')+'</div>';
- host.style.cursor='pointer';host.onclick=()=>showPage(isEvent?'events':'announcements');
- dots.innerHTML=ccHomeItems.map((item,i)=>'<button class="'+(i===ccHomeIndex?'active':'')+'" aria-label="Show update '+(i+1)+'" onclick="ccGoHomeSlide('+i+')"></button>').join('');
+function ccRenderHomeRotators(){
+ const ann=document.getElementById('homeAnnouncementSlide'),evt=document.getElementById('homeEventSlide'),ad=document.getElementById('homeAnnouncementDots'),ed=document.getElementById('homeEventDots');
+ if(!ann||!evt||!ad||!ed)return;
+ const a=ccHomeAnnouncements[ccHomeAnnouncementIndex];
+ ann.innerHTML=a?'<div><h3>'+esc(a.title||'Church announcement')+'</h3><p>'+esc(a.message||'Stay connected with the latest from U.A.F.I.C.A.')+'</p></div><div class="home-rotator-meta">U.A.F.I.C.A. · CHURCH CONNECT</div>':'<div class="home-rotator-empty">No announcements published yet.</div>';
+ const e=ccHomeEvents[ccHomeEventIndex],dt=e&&e.date?new Date(e.date+'T00:00:00'):null,valid=dt&&!Number.isNaN(dt.getTime());
+ evt.innerHTML=e?'<div><h3>'+esc(e.title||'Church event')+'</h3><p>'+esc(e.description||'Join us for this upcoming church gathering.')+'</p></div><div class="home-rotator-meta">'+esc(valid?dt.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'DATE TO BE ANNOUNCED')+(e.time?' · '+esc(e.time):'')+(e.venue?' · '+esc(e.venue):'')+'</div>':'<div class="home-rotator-empty">No upcoming events published yet.</div>';
+ ad.innerHTML=ccHomeAnnouncements.map((x,i)=>'<button class="'+(i===ccHomeAnnouncementIndex?'active':'')+'" aria-label="Show announcement '+(i+1)+'" onclick="ccGoHomeAnnouncement('+i+')"></button>').join('');
+ ed.innerHTML=ccHomeEvents.map((x,i)=>'<button class="'+(i===ccHomeEventIndex?'active':'')+'" aria-label="Show event '+(i+1)+'" onclick="ccGoHomeEvent('+i+')"></button>').join('');
 }
-function ccGoHomeSlide(i){ccHomeIndex=i;ccRenderHomeFeature()}
+function ccGoHomeAnnouncement(i){ccHomeAnnouncementIndex=i;ccRenderHomeRotators()}
+function ccGoHomeEvent(i){ccHomeEventIndex=i;ccRenderHomeRotators()}
 async function ccLoadAnnouncements(){
  const el=document.getElementById('announcementList');
  const logoSrc=esc(document.querySelector('header .brand .logo')?.src||'');
