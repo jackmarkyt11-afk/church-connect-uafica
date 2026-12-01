@@ -160,6 +160,16 @@ nav button.active{box-shadow:inset 0 0 0 1px #078b3514}
 .home-flyer-placeholder span{font-size:26px;color:#078b35}.home-flyer-placeholder b{font-size:13px}.home-flyer-placeholder small{font-size:10px;color:#77857b}
 .home-bottom-note{text-align:center;color:#839087;font-size:10px;font-weight:750;letter-spacing:.5px;padding:4px}
 .flyer-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.flyer-card{background:#fff;border:1px solid #e2ece5;border-radius:16px;overflow:hidden;box-shadow:0 5px 16px #153b200a}
+.flyer-card img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#f1f5f2}
+.flyer-card-info{padding:10px}.flyer-card-info b{display:block;font-size:12px;color:#183d27;line-height:1.35}.flyer-card-info small{display:block;color:#77857b;font-size:10px;margin-top:5px}
+.home-flyer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.home-flyer-grid .flyer-card img{aspect-ratio:4/5}
+.flyer-upload-panel{background:linear-gradient(145deg,#f5fbf6,#fff);border:1px solid #dcebe0;border-radius:18px;padding:15px;margin:14px 0 18px}
+.flyer-upload-panel h3{margin:0 0 6px;color:#174329;font-size:16px}
+.flyer-upload-panel input[type=file]{width:100%;padding:12px;border:1px dashed #b9d8c1;border-radius:12px;background:#fff}
+.flyer-upload-panel .muted{font-size:11px}
+.flyer-upload-status{font-size:12px;color:#087b31;margin-top:9px}
 @media(min-width:700px){.home-page{max-width:900px;margin:auto}.home-welcome{padding:38px}.home-feature{min-height:230px}.home-shortcuts button{padding:20px}}
 /* Church logo watermark and editorial content cards */
 #app>section.card{position:relative;isolation:isolate}
@@ -290,7 +300,9 @@ nav button.active{box-shadow:inset 0 0 0 1px #078b3514}
   <section id="profilePage" class="card hidden"><div id="profileContent"></div></section>
   <section id="announcementsPage" class="card hidden"><h2>Church announcements</h2><p class="muted">Updates and messages from the church.</p><div id="announcementList"><p class="muted">Loading announcements…</p></div></section>
   <section id="eventsPage" class="card hidden"><h2>Church events</h2><p class="muted">Upcoming services, gatherings and church activities.</p><div id="eventList"><p class="muted">Loading events…</p></div></section>
-  <section id="flyersPage" class="card hidden"><h2>Church flyers</h2><p class="muted">Flyers for church programmes, events and announcements.</p><div id="flyerGallery" class="flyer-gallery"><div class="empty-state"><b>Flyer gallery coming soon</b><p>We will connect flyer uploads so administrators can publish posters here.</p></div></div></section>
+  <section id="flyersPage" class="card hidden"><h2>Church flyers</h2><p class="muted">Official posters, programmes and announcements from U.A.F.I.C.A.</p>
+   <div id="flyerUploadPanel" class="flyer-upload-panel hidden"><h3>Publish a church flyer</h3><p class="muted">Choose a poster image from your phone and give it a short title.</p><div class="field"><label>FLYER TITLE</label><input id="flyerTitle" maxlength="90" placeholder="e.g. Annual Conference 2027"></div><div class="field"><label>CHOOSE FLYER IMAGE</label><input id="flyerFile" type="file" accept="image/jpeg,image/png,image/webp"></div><button class="primary" style="width:100%" onclick="ccUploadFlyer()">Upload and publish flyer</button><div id="flyerUploadStatus" class="flyer-upload-status"></div></div>
+   <div id="flyerGallery" class="flyer-gallery"><div class="empty-state"><b>Loading church flyers…</b><p>Published posters will appear here.</p></div></div></section>
   <section id="adminPage" class="card hidden">
    <div class="admin-section admin-intro"><h2>Super Admin panel</h2><p class="muted" id="cloudStatus">Cloud sync: not connected yet.</p><div class="notice">Assembly information is synchronised with Firebase when cloud access is available.</div>
    </div><div class="admin-section"><div class="field"><label>SELECT ASSEMBLY TO EDIT</label><select id="editSelect" onchange="loadEditor()"></select></div>
@@ -452,7 +464,7 @@ async function submitAuthDemo(){
  }finally{window.ccAuthBusy=false;button.disabled=false;button.textContent=mode==='login'?'Log in':'Create account'}
 }
 function logout(){current=null;document.getElementById('app').classList.add('hidden');document.getElementById('bottomNav').classList.add('hidden');document.getElementById('auth').classList.remove('hidden');if(window.ccAuth)window.ccAuth.signOut().catch(e=>console.warn('Sign out failed:',e))}
-function showPage(p){if(p==='admin'&&!ccHasAdminAccess())p='home';['home','directory','leadership','announcements','events','flyers','profile','admin'].forEach(x=>document.getElementById(x+'Page').classList.toggle('hidden',x!==p));document.querySelectorAll('#mainTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.querySelectorAll('#bottomNav button').forEach((b,i)=>b.classList.toggle('active',['home','directory','leadership','announcements','events','profile','admin'][i]===p));if(p==='home')ccLoadHomeContent();if(p==='profile')renderProfile();if(p==='leadership')renderLeadership();if(p==='announcements')ccLoadAnnouncements();if(p==='events')ccLoadEvents();if(p==='admin'&&ccHasAdminAccess()){loadEditor();renderLeaderAdmin();document.getElementById('contentAdminTools').classList.remove('hidden');ccSetupEventVenue();if(ccIsSuperAdmin())ccLoadSuperAdminData()}}
+function showPage(p){if(p==='admin'&&!ccHasAdminAccess())p='home';['home','directory','leadership','announcements','events','flyers','profile','admin'].forEach(x=>document.getElementById(x+'Page').classList.toggle('hidden',x!==p));document.querySelectorAll('#mainTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.querySelectorAll('#bottomNav button').forEach((b,i)=>b.classList.toggle('active',['home','directory','leadership','announcements','events','profile','admin'][i]===p));if(p==='home')ccLoadHomeContent();if(p==='profile')renderProfile();if(p==='leadership')renderLeadership();if(p==='announcements')ccLoadAnnouncements();if(p==='events')ccLoadEvents();if(p==='flyers')ccLoadFlyers(false);if(p==='home')ccLoadFlyers(true);if(p==='admin'&&ccHasAdminAccess()){loadEditor();renderLeaderAdmin();document.getElementById('contentAdminTools').classList.remove('hidden');ccSetupEventVenue();if(ccIsSuperAdmin())ccLoadSuperAdminData()}}
 function setupLeadership(){document.getElementById('leaderRole').innerHTML=leadershipRoles.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join('')}
 function renderLeadership(){let q=(document.getElementById('leaderSearch')?.value||'').toLowerCase(), total=0;let html=leadershipRoles.map(role=>{let people=leadership[role]||[];total+=people.length;let filtered=people.filter(p=>(role+' '+p.name+' '+p.phone+' '+p.email+' '+p.location).toLowerCase().includes(q));if(q&&!filtered.length)return '';return `<div class="leader-role"><div class="leader-head"><b>${esc(role)}</b><span class="role-count">${people.length}/50 people</span></div>${filtered.length?filtered.map(p=>`<div class="leader-person"><b>${esc(p.name)}</b>${p.phone?`<div><a href="tel:${esc(p.phone)}">☎ ${esc(p.phone)}</a></div>`:''}${p.email?`<div><a href="mailto:${esc(p.email)}">${esc(p.email)}</a></div>`:''}${p.location?`<div class="muted">${esc(p.location)}</div>`:''}</div>`).join(''):(q?'':'<div class="muted" style="margin-top:7px">No names added yet.</div>')}</div>`}).join('');document.getElementById('leaderSummary').textContent=`${total} people listed across ${leadershipRoles.length} positions · capacity ${leadershipRoles.length*50}`;document.getElementById('leadershipList').innerHTML=html||'<p class="muted">No matching leaders found.</p>'}
 function addLeader(){if(!ccHasAdminAccess()){alert('Only the Super Admin can manage this directory.');return}let role=document.getElementById('leaderRole').value,name=document.getElementById('leaderName').value.trim(),phone=document.getElementById('leaderPhone').value.trim(),email=document.getElementById('leaderEmail').value.trim(),location=document.getElementById('leaderLocation').value.trim();if(!name||!phone){document.getElementById('leaderAdminMessage').textContent='Please enter the person’s full name and phone number.';return}if((leadership[role]||[]).length>=50){document.getElementById('leaderAdminMessage').textContent=`${role} already has 50 people. This position is full.`;return}leadership[role].push({id:Date.now().toString(),name,phone,email,location});save();document.getElementById('leaderName').value='';document.getElementById('leaderPhone').value='';document.getElementById('leaderEmail').value='';document.getElementById('leaderLocation').value='';document.getElementById('leaderAdminMessage').textContent=`${name} added under ${role}.`;renderLeaderAdmin();renderLeadership()}
@@ -464,6 +476,61 @@ function renderProfile(){let a=assemblies[selected-1];document.getElementById('p
 function loadEditor(){let n=Number(document.getElementById('editSelect').value||1);selected=n;let a=assemblies[n-1];let fields=[['name','Assembly name'],['district','Province / District'],['location','Physical location'],['leader',"Leader's full name"],['phone',"Leader's phone number"],['assistant',"Assistant leader's name"],['assistantPhone',"Assistant's phone number"],['email','Email address']];document.getElementById('editor').innerHTML=fields.map(([k,l])=>`<div class="field"><label>${l.toUpperCase()}</label><input data-field="${k}" value="${esc(a[k])}" placeholder="${l}"></div>`).join('')+`<button class="primary" style="width:100%" onclick="saveEditor()">Save assembly details</button>`}
 function saveEditor(){if(!ccHasAdminAccess()){alert('Administrator access required.');return}let n=Number(document.getElementById('editSelect').value);document.querySelectorAll('#editor input').forEach(i=>assemblies[n-1][i.dataset.field]=i.value.trim());save();renderList();alert('Assembly details saved on this device.')}
 let ccHomeItems=[],ccHomeIndex=0,ccHomeTimer=null;
+async function ccLoadFlyers(homeOnly=false){
+ const host=document.getElementById(homeOnly?'homeFlyerPreview':'flyerGallery');
+ if(!host)return;
+ if(!homeOnly){
+  const panel=document.getElementById('flyerUploadPanel');
+  if(panel)panel.classList.toggle('hidden',!ccHasAdminAccess());
+ }
+ try{
+  const snap=await window.ccDb.collection('flyers').where('published','==',true).get();
+  const items=snap.docs.map(d=>({id:d.id,...(d.data()||{})})).sort((a,b)=>{
+   const ta=a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0;
+   const tb=b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0;
+   return tb-ta;
+  });
+  const visible=homeOnly?items.slice(0,2):items;
+  if(!visible.length){
+   host.innerHTML=homeOnly?'<div class="home-flyer-placeholder"><span>✧</span><b>Church flyers will appear here</b><small>Event posters, programmes and special announcements</small></div>':'<div class="empty-state"><b>No flyers published yet</b><p>New church posters and programmes will appear here.</p></div>';
+   return;
+  }
+  host.className=homeOnly?'home-flyer-grid':'flyer-gallery';
+  host.innerHTML=visible.map(x=>{
+   const date=x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'U.A.F.I.C.A.';
+   return '<article class="flyer-card"><img src="'+esc(x.imageUrl||'')+'" alt="'+esc(x.title||'Church flyer')+'" loading="lazy"><div class="flyer-card-info"><b>'+esc(x.title||'Church flyer')+'</b><small>'+esc(date)+'</small></div></article>';
+  }).join('');
+ }catch(e){
+  host.innerHTML='<div class="empty-state"><b>Flyers could not be loaded</b><p>'+esc(e.code||e.message||'Please check your connection.')+'</p></div>';
+  console.warn('Flyer gallery load failed:',e);
+ }
+}
+async function ccUploadFlyer(){
+ if(!ccHasAdminAccess()){alert('Only church administrators can publish flyers.');return}
+ const title=document.getElementById('flyerTitle').value.trim();
+ const file=document.getElementById('flyerFile').files[0];
+ const status=document.getElementById('flyerUploadStatus');
+ if(!title){status.textContent='Please enter a flyer title.';return}
+ if(!file){status.textContent='Please choose a flyer image from your phone.';return}
+ if(!/^image\\/(jpeg|png|webp)$/.test(file.type)){status.textContent='Please use a JPG, PNG or WEBP image.';return}
+ if(file.size>8*1024*1024){status.textContent='Please choose an image smaller than 8 MB.';return}
+ const button=document.querySelector('#flyerUploadPanel button');
+ button.disabled=true;button.textContent='Uploading…';status.textContent='Uploading your flyer. Please wait…';
+ try{
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+  const path='flyers/'+Date.now()+'_'+safeName;
+  const task=window.ccStorage.ref().child(path).put(file,{contentType:file.type});
+  await task;
+  const imageUrl=await window.ccStorage.ref().child(path).getDownloadURL();
+  await window.ccDb.collection('flyers').add({title,imageUrl,storagePath:path,published:true,uploadedBy:current.uid,uploadedByEmail:current.email,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  document.getElementById('flyerTitle').value='';document.getElementById('flyerFile').value='';
+  status.textContent='Flyer published successfully.';
+  await ccLoadFlyers(false);await ccLoadFlyers(true);
+ }catch(e){
+  console.error('Flyer upload failed:',e);
+  status.textContent='Upload failed: '+(e.code||e.message||'Please try again.');
+ }finally{button.disabled=false;button.textContent='Upload and publish flyer'}
+}
 async function ccLoadHomeContent(){
  const host=document.getElementById('homeFeature');if(!host)return;
  try{
@@ -528,6 +595,7 @@ setupLeadership();save();
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
  <script>
 if (!firebase.apps.length) {
   firebase.initializeApp({
@@ -541,6 +609,7 @@ if (!firebase.apps.length) {
 }
 window.ccAuth = firebase.auth();
 window.ccDb = firebase.firestore();
+window.ccStorage = firebase.storage();
 window.ccAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(error=>console.warn('Could not set persistent login:',error));
 window.ccAuth.onAuthStateChanged(async user=>{
  if(!user||current||window.ccAuthBusy)return;
