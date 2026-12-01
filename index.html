@@ -486,7 +486,7 @@ function ccRenderHomeFeature(){
  dots.innerHTML=ccHomeItems.map((item,i)=>'<button class="'+(i===ccHomeIndex?'active':'')+'" aria-label="Show update '+(i+1)+'" onclick="ccGoHomeSlide('+i+')"></button>').join('');
 }
 function ccGoHomeSlide(i){ccHomeIndex=i;ccRenderHomeFeature()}
-function ccLoadAnnouncements(){
+async function ccLoadAnnouncements(){
  const el=document.getElementById('announcementList');
  const logoSrc=esc(document.querySelector('header .brand .logo')?.src||'');
  try{
