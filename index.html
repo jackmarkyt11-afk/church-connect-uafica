@@ -173,6 +173,42 @@ nav button.active{box-shadow:inset 0 0 0 1px #078b3514}
 .empty-state b{display:block;color:#234b2e;font-size:14px}
 .empty-state p{margin:5px 0 0;color:var(--muted);font-size:12px}
 
+
+
+/* Refined directory, admin control centre and church-branded announcement mark */
+#directoryPage .search{height:48px;border-radius:14px;padding-left:15px;background:#fbfefb;border:1px solid #dce9df}
+#directoryPage #list{display:grid;gap:9px;margin-top:12px}
+#directoryPage .assembly{display:flex;align-items:center;gap:12px;padding:14px 12px;margin:0;border:1px solid #e1ece4;border-radius:17px;background:linear-gradient(135deg,#fff 0%,#f6fbf7 100%);box-shadow:0 4px 13px #153b2009;cursor:pointer;min-width:0}
+#directoryPage .assembly:active{transform:scale(.992);background:#edf8f0}
+#directoryPage .num{flex:0 0 48px;width:48px;height:52px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,var(--green),var(--green2));color:#fff;font-size:15px;font-weight:850;box-shadow:0 5px 12px #078b3526}
+#directoryPage .assembly-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+#directoryPage .assembly-title-row{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0}
+#directoryPage .assembly-info b{font-size:14px;color:#173e25;overflow-wrap:anywhere}
+#directoryPage .assembly-tag{flex:0 0 auto;padding:3px 7px;border-radius:7px;background:#e7f4ea;color:var(--green);font-size:8px;letter-spacing:.7px;font-weight:850}
+#directoryPage .assembly-info small{display:block;margin:0;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+#directoryPage .assembly-location{color:#53685a}
+#directoryPage .assembly-leader{color:#89968d}
+#directoryPage .arrow{flex:0 0 auto;color:var(--green);font-size:25px;font-weight:400}
+#adminPage{display:flex;flex-direction:column;gap:15px}
+#adminPage>.admin-section,#adminPage>#contentAdminTools,#adminPage>#superAdminTools{display:block;position:relative;padding:17px 15px;border:1px solid #dfebe2;border-radius:19px;background:linear-gradient(145deg,#fff 0%,#f5faf6 100%);box-shadow:0 5px 17px #153b200a}
+#adminPage .admin-intro{background:linear-gradient(135deg,#eaf6ed,#fff)!important;border-color:#d6e9db!important}
+#adminPage .admin-intro h2{margin-top:0}
+#adminPage .admin-intro .notice{background:#fff;border:1px solid #dcebe0;color:#42604b}
+#adminPage .admin-section>h2,#adminPage #contentAdminTools>h2,#adminPage #superAdminTools>h2{font-size:17px;margin:0 0 7px;color:#174b2b}
+#adminPage .admin-section>p,#adminPage #contentAdminTools>p,#adminPage #superAdminTools>p{font-size:12px;line-height:1.6}
+#adminPage .field{margin:12px 0}
+#adminPage .field label{font-size:10px;font-weight:850;letter-spacing:.8px;color:#55715d}
+#adminPage input,#adminPage select,#adminPage textarea{border-radius:12px;background:#fff;border:1px solid #dce8df;min-height:45px}
+#adminPage .admin-form{padding:14px;border:1px solid #e0ebe3;border-radius:16px;background:#f4faf5;box-shadow:none}
+#adminPage .primary{min-height:45px;border-radius:13px;font-weight:800;box-shadow:0 4px 11px #078b3520}
+#adminPage hr{margin:15px 0!important}
+#adminPage #editor{padding:12px;border:1px solid #e2ece4;border-radius:15px;background:#f8fcf9}
+#adminPage #contentAdminTools,#adminPage #superAdminTools{margin-top:0}
+#adminPage #superAdminTools .stat{border:1px solid #d8e9dd;border-radius:14px;padding:13px}
+#adminPage .member-row{padding:14px 0}
+.news-icon{overflow:hidden;padding:5px;background:#e6f5ea}
+.news-icon .news-logo{display:block;width:100%;height:100%;object-fit:contain;border-radius:6px}
+@media(max-width:380px){#adminPage>.admin-section,#adminPage>#contentAdminTools,#adminPage>#superAdminTools{padding:14px 12px}#directoryPage .assembly{padding:12px 9px;gap:9px}}
 </style></head>
 <body>
 <header>
@@ -372,7 +408,7 @@ function renderLeadership(){let q=(document.getElementById('leaderSearch')?.valu
 function addLeader(){if(!ccHasAdminAccess()){alert('Only the Super Admin can manage this directory.');return}let role=document.getElementById('leaderRole').value,name=document.getElementById('leaderName').value.trim(),phone=document.getElementById('leaderPhone').value.trim(),email=document.getElementById('leaderEmail').value.trim(),location=document.getElementById('leaderLocation').value.trim();if(!name||!phone){document.getElementById('leaderAdminMessage').textContent='Please enter the person’s full name and phone number.';return}if((leadership[role]||[]).length>=50){document.getElementById('leaderAdminMessage').textContent=`${role} already has 50 people. This position is full.`;return}leadership[role].push({id:Date.now().toString(),name,phone,email,location});save();document.getElementById('leaderName').value='';document.getElementById('leaderPhone').value='';document.getElementById('leaderEmail').value='';document.getElementById('leaderLocation').value='';document.getElementById('leaderAdminMessage').textContent=`${name} added under ${role}.`;renderLeaderAdmin();renderLeadership()}
 function deleteLeader(role,id){if(!ccHasAdminAccess())return;if(!confirm('Remove this person from the church directory?'))return;leadership[role]=leadership[role].filter(p=>p.id!==id);save();renderLeaderAdmin();renderLeadership()}
 function renderLeaderAdmin(){if(!ccHasAdminAccess())return;document.getElementById('leaderAdminList').innerHTML=leadershipRoles.map(role=>`<div class="leader-role"><div class="leader-head"><b>${esc(role)}</b><span class="role-count">${leadership[role].length}/50</span></div>${leadership[role].map(p=>`<div class="leader-person"><div class="leader-head"><div><b>${esc(p.name)}</b><span class="muted">${esc(p.phone)}</span></div><button class="outline smallbtn" onclick="deleteLeader('${esc(role)}','${esc(p.id)}')">Remove</button></div></div>`).join('')||'<div class="muted">No entries yet.</div>'}</div>`).join('')}
-function renderList(){let q=(document.getElementById('search')?.value||'').toLowerCase();let items=assemblies.filter(a=>(a.name+' '+a.district+' '+a.location+' '+a.leader).toLowerCase().includes(q));document.getElementById('resultCount').textContent=`Showing ${items.length} of 100 assemblies`;document.getElementById('list').innerHTML=items.map(a=>`<div class="assembly" onclick="selectAssembly(${a.number})"><div class="num">${String(a.number).padStart(2,'0')}</div><div class="assembly-info"><b>${esc(a.name)}</b><small>${esc(a.district||'District not added')} · ${esc(a.leader||'Leader not added')}</small></div><span class="arrow">›</span></div>`).join('')||'<p class="muted">No assemblies found.</p>'}
+function renderList(){let q=(document.getElementById('search')?.value||'').toLowerCase();let items=assemblies.filter(a=>(a.name+' '+a.district+' '+a.location+' '+a.leader).toLowerCase().includes(q));document.getElementById('resultCount').textContent=`Showing ${items.length} of 100 assemblies`;document.getElementById('list').innerHTML=items.map(a=>`<div class="assembly" onclick="selectAssembly(${a.number})"><div class="num">${String(a.number).padStart(2,'0')}</div><div class="assembly-info"><div class="assembly-title-row"><b>${esc(a.name)}</b><span class="assembly-tag">ASSEMBLY</span></div><small class="assembly-location">⌖ ${esc(a.location||a.district||'Location not added')}</small><small class="assembly-leader">Leader: ${esc(a.leader||'Not yet registered')}</small></div><span class="arrow">›</span></div>`).join('')||'<div class="empty-state"><span class="empty-icon">⌕</span><b>No assemblies found</b><p>Try searching by assembly name, district or leader</p></div>'}
 function selectAssembly(n){selected=n;showPage('profile')}
 function renderProfile(){let a=assemblies[selected-1];document.getElementById('profileContent').innerHTML=`<span class="pill">ASSEMBLY ${a.number} OF 100</span><h2 style="margin-top:12px">${esc(a.name)}</h2><p class="muted">${esc(a.district||'District not provided')} · ${esc(a.location||'Location not provided')}</p><div class="contact"><b>Assembly leader</b><p>${esc(a.leader||'Not yet registered')}</p><p>${a.phone?`☎ ${esc(a.phone)}`:'Phone not provided'}</p></div><div class="contact"><b>Assistant leader</b><p>${esc(a.assistant||'Not yet registered')}</p><p>${a.assistantPhone?`☎ ${esc(a.assistantPhone)}`:'Phone not provided'}</p></div><p class="muted">Email: ${esc(a.email||'Not provided')}</p><div class="row"><button class="outline" ${selected===1?'disabled':''} onclick="selected--;renderProfile()">Previous</button><button class="primary" ${selected===100?'disabled':''} onclick="selected++;renderProfile()">Next assembly</button></div>`}
 function loadEditor(){let n=Number(document.getElementById('editSelect').value||1);selected=n;let a=assemblies[n-1];let fields=[['name','Assembly name'],['district','Province / District'],['location','Physical location'],['leader',"Leader's full name"],['phone',"Leader's phone number"],['assistant',"Assistant leader's name"],['assistantPhone',"Assistant's phone number"],['email','Email address']];document.getElementById('editor').innerHTML=fields.map(([k,l])=>`<div class="field"><label>${l.toUpperCase()}</label><input data-field="${k}" value="${esc(a[k])}" placeholder="${l}"></div>`).join('')+`<button class="primary" style="width:100%" onclick="saveEditor()">Save assembly details</button>`}
@@ -389,8 +425,8 @@ async function ccLoadAnnouncements(){
   el.innerHTML=items.map(x=>{
    const stamp=x.createdAt&&x.createdAt.toDate?x.createdAt.toDate():null;
    const date=stamp?stamp.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'CHURCH UPDATE';
-   return '<article class="news-card announcement-card"><div class="news-card-top"><span class="news-icon">✦</span><span class="news-kicker">OFFICIAL ANNOUNCEMENT</span><span class="news-date">'+esc(date)+'</span></div><h3>'+esc(x.title||'Church announcement')+'</h3><p class="news-copy">'+esc(x.message||'')+'</p><div class="news-footer"><span class="news-brand-dot"></span><span>U.A.F.I.C.A. · Church Connect</span></div></article>';
-  }).join('')||'<div class="empty-state"><span class="empty-icon">✦</span><b>No announcements yet</b><p>Church updates and important messages will appear here.</p></div>';
+   return '<article class="news-card announcement-card"><div class="news-card-top"><span class="news-icon"><img class="news-logo" src="${esc(document.querySelector('header .brand .logo')?.src||'')}" alt="U.A.F.I.C.A. logo"></span><span class="news-kicker">OFFICIAL ANNOUNCEMENT</span><span class="news-date">'+esc(date)+'</span></div><h3>'+esc(x.title||'Church announcement')+'</h3><p class="news-copy">'+esc(x.message||'')+'</p><div class="news-footer"><span class="news-brand-dot"></span><span>U.A.F.I.C.A. · Church Connect</span></div></article>';
+  }).join('')||'<div class="empty-state"><span class="empty-icon">U</span><b>No announcements yet</b><p>Church updates and important messages will appear here.</p></div>';
  }catch(e){el.innerHTML='<p class="muted">Could not load announcements: '+esc(e.code||e.message)+'</p>'}
 }
 async function ccLoadEvents(){
