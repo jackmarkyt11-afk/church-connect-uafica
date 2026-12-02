@@ -623,7 +623,6 @@ async function submitAuthDemo(){
    message.textContent='Registration successful. You can now log in with your email and password.';
    authMode('login');return;
   }
-  await window.ccAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
   const credential=await window.ccAuth.signInWithEmailAndPassword(email,pass);
   const uid=credential.user.uid;
   const adminDoc=await window.ccDb.collection('admins').doc(uid).get();
@@ -1018,7 +1017,6 @@ if (!firebase.apps.length) {
 }
 window.ccAuth = firebase.auth();
 window.ccDb = firebase.firestore();
-window.ccAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(error=>console.warn('Could not set persistent login:',error));
 window.ccAuth.onAuthStateChanged(async user=>{
  if(!user||current||window.ccAuthBusy)return;
  try{
