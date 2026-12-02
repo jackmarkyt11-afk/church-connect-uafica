@@ -495,6 +495,9 @@ html[data-theme="dark"] .flyer-caption-x,html[data-theme="dark"] .flyer-caption-
  <footer>U.A.F.I.C.A. · CHURCH CONNECT</footer>
 </main>
 <nav id="bottomNav" class="hidden"><div class="navinner"><button class="active" onclick="showPage('home')">⌂<br>Home</button><button onclick="showPage('directory')">▦<br>Assemblies</button><button onclick="showPage('leadership')">♙<br>Leaders</button><button onclick="showPage('announcements')">✉<br>News</button><button onclick="showPage('events')">▣<br>Events</button><button onclick="showPage('profile')">◎<br>Profile</button><button id="navAdmin" class="hidden" onclick="showPage('admin')">⚙<br>Admin</button></div></nav>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 
 const CC_THEME_KEY='churchConnectTheme';
@@ -607,21 +610,14 @@ async function ccActivateUser(uid,email,profile,role,recordLogin){
  if(role==='super_admin')await ccLoadSuperAdminData();
 }
 async function ccEnsureFirebaseReady(){
- const loadScript=src=>new Promise((resolve,reject)=>{
-  const existing=[...document.scripts].find(x=>x.src===src);
-  if(existing){if(existing.dataset.loaded==='true'){resolve();return}existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',()=>reject(new Error('Could not load Firebase SDK: '+src)),{once:true});return}
-  const script=document.createElement('script');script.src=src;script.async=false;
-  script.onload=()=>{script.dataset.loaded='true';resolve()};
-  script.onerror=()=>reject(new Error('Could not load Firebase SDK. Check your internet connection.'));
-  document.head.appendChild(script);
- });
- const base='https://www.gstatic.com/firebasejs/10.14.1/';
- if(!window.firebase)await loadScript(base+'firebase-app-compat.js');
- if(!firebase.auth)await loadScript(base+'firebase-auth-compat.js');
- if(!firebase.firestore)await loadScript(base+'firebase-firestore-compat.js');
+ if(!window.firebase||typeof firebase.auth!=='function'||typeof firebase.firestore!=='function'){
+  throw new Error('Firebase services did not load. Please check your internet connection and try again.');
+ }
  if(!firebase.apps.length)firebase.initializeApp({apiKey:'AIzaSyCQSu6aXqpaqpJ4GkjQ443nXveKA05YfE4',authDomain:'church-connect-uafica.firebaseapp.com',projectId:'church-connect-uafica',storageBucket:'church-connect-uafica.firebasestorage.app',messagingSenderId:'76679068127',appId:'1:76679068127:web:92bd8a5a2727af259a6c6a'});
  window.ccAuth=firebase.auth();window.ccDb=firebase.firestore();
- if(!window.ccAuth||!window.ccDb)throw new Error('Firebase authentication could not be initialised. Please check your connection and try again.');
+ if(!window.ccAuth||typeof window.ccAuth.signInWithEmailAndPassword!=='function'||!window.ccDb){
+  throw new Error('Firebase Authentication is unavailable. Please check the app connection and try again.');
+ }
 }
 async function submitAuthDemo(){
  const email=document.getElementById('authEmail').value.trim().toLowerCase();
@@ -631,6 +627,7 @@ async function submitAuthDemo(){
  if(!email||!pass){message.textContent='Please enter your email address and password.';return}
  button.disabled=true;button.textContent='Please wait...';message.textContent='Connecting securely...';window.ccAuthBusy=true;
  try{
+  await ccEnsureFirebaseReady();
   if(mode==='register'){
    const name=document.getElementById('regName').value.trim();
    if(!name||pass.length<6){message.textContent='Enter your full name and a password of at least 6 characters.';return}
@@ -1018,9 +1015,6 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 try{const churchLogo=document.querySelector('header .brand .logo');if(churchLogo&&churchLogo.src)document.documentElement.style.setProperty('--church-logo-watermark','url("'+churchLogo.src+'")')}catch(e){console.warn('Church logo watermark unavailable',e)}
 setupLeadership();save();
 </script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
  <script>
 if (!firebase.apps.length) {
   firebase.initializeApp({
