@@ -606,6 +606,23 @@ async function ccActivateUser(uid,email,profile,role,recordLogin){
  save();renderList();showPage('home');ccLoadHomeContent();ccRenderNotificationHistory();ccHandlePendingNotification();
  if(role==='super_admin')await ccLoadSuperAdminData();
 }
+async function ccEnsureFirebaseReady(){
+ const loadScript=src=>new Promise((resolve,reject)=>{
+  const existing=[...document.scripts].find(x=>x.src===src);
+  if(existing){if(existing.dataset.loaded==='true'){resolve();return}existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',()=>reject(new Error('Could not load Firebase SDK: '+src)),{once:true});return}
+  const script=document.createElement('script');script.src=src;script.async=false;
+  script.onload=()=>{script.dataset.loaded='true';resolve()};
+  script.onerror=()=>reject(new Error('Could not load Firebase SDK. Check your internet connection.'));
+  document.head.appendChild(script);
+ });
+ const base='https://www.gstatic.com/firebasejs/10.14.1/';
+ if(!window.firebase)await loadScript(base+'firebase-app-compat.js');
+ if(!firebase.auth)await loadScript(base+'firebase-auth-compat.js');
+ if(!firebase.firestore)await loadScript(base+'firebase-firestore-compat.js');
+ if(!firebase.apps.length)firebase.initializeApp({apiKey:'AIzaSyCQSu6aXqpaqpJ4GkjQ443nXveKA05YfE4',authDomain:'church-connect-uafica.firebaseapp.com',projectId:'church-connect-uafica',storageBucket:'church-connect-uafica.firebasestorage.app',messagingSenderId:'76679068127',appId:'1:76679068127:web:92bd8a5a2727af259a6c6a'});
+ window.ccAuth=firebase.auth();window.ccDb=firebase.firestore();
+ if(!window.ccAuth||!window.ccDb)throw new Error('Firebase authentication could not be initialised. Please check your connection and try again.');
+}
 async function submitAuthDemo(){
  const email=document.getElementById('authEmail').value.trim().toLowerCase();
  const pass=document.getElementById('authPassword').value;
