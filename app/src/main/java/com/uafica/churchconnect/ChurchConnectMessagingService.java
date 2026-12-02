@@ -88,3 +88,5 @@ public class ChurchConnectMessagingService extends FirebaseMessagingService {
 }
 
 // Firebase sign-in compatibility rebuild trigger
+
+// Rebuild after Firebase Auth readiness fix.
