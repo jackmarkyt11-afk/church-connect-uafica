@@ -61,14 +61,12 @@ jobs:
           cat > build.gradle <<'EOF'
           plugins {
               id 'com.android.application' version '8.7.3' apply false
-              id 'com.google.gms.google-services' version '4.6.0' apply false
           }
           EOF
 
           cat > app/build.gradle <<'EOF'
           plugins {
               id 'com.android.application'
-              id 'com.google.gms.google-services'
           }
           dependencies {
               implementation platform('com.google.firebase:firebase-bom:34.19.0')
@@ -78,7 +76,7 @@ jobs:
               namespace 'com.uafica.churchconnect'
               compileSdk 35
               defaultConfig {
-                  applicationId 'com.uafica.churchconnect.test'
+                  applicationId 'com.uafica.churchconnect.adminpreview'
                   minSdk 23
                   targetSdk 35
                   versionCode 1
@@ -93,7 +91,7 @@ jobs:
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
               <application
                   android:theme="@android:style/Theme.Material.Light.NoActionBar"
-                  android:label="Church Connect Test"
+                  android:label="Church Connect Admin Preview"
                   android:icon="@drawable/ic_launcher"
                   android:usesCleartextTraffic="false">
                   <activity
@@ -221,7 +219,6 @@ jobs:
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-                  setupNotifications();
                   webView = new WebView(this);
                   WebSettings settings = webView.getSettings();
                   settings.setJavaScriptEnabled(true);
