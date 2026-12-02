@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - '.github/workflows/android-build.yml'
+      - 'index.html'
       - 'google-services.json'
       - 'app/src/main/java/com/uafica/churchconnect/ChurchConnectMessagingService.java'
 
