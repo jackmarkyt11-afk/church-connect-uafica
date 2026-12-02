@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/android-build.yml'
       - 'google-services.json'
+      - 'app/src/main/java/com/uafica/churchconnect/ChurchConnectMessagingService.java'
 
 jobs:
   build:
