@@ -148,6 +148,38 @@ jobs:
 
               public class ChurchConnectFiles {
                   @JavascriptInterface
+                  public String getNotifications() {
+                      return getSharedPreferences("church_connect_notifications", MODE_PRIVATE)
+                          .getString("items", "[]");
+                  }
+
+                  @JavascriptInterface
+                  public String getPendingNotification() {
+                      Intent intent = getIntent();
+                      org.json.JSONObject item = new org.json.JSONObject();
+                      try {
+                          if (intent != null) {
+                              String[] keys = {"targetPage", "targetId", "contentType", "title", "body", "notificationId"};
+                              for (String key : keys) {
+                                  String value = intent.getStringExtra(key);
+                                  if (value != null) item.put(key, value);
+                              }
+                          }
+                      } catch (Exception ignored) {}
+                      return item.toString();
+                  }
+
+                  @JavascriptInterface
+                  public void clearPendingNotification() {
+                      Intent intent = getIntent();
+                      if (intent != null) {
+                          for (String key : new String[]{"targetPage", "targetId", "contentType", "title", "body", "notificationId"}) {
+                              intent.removeExtra(key);
+                          }
+                      }
+                  }
+
+                  @JavascriptInterface
                   public boolean saveFlyer(String base64, String mimeType, String fileName) {
                       try {
                           if (Build.VERSION.SDK_INT < 29) {
