@@ -345,3 +345,5 @@ jobs:
 # Rebuild for Firebase Auth readiness fix.
 
 # Use raw.githack so WebView loads the HTML as a real document, not inside htmlpreview's preview frame.
+
+# Trigger preview build for the latest admin panel visual polish.
