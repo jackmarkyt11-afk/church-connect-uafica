@@ -84,12 +84,17 @@ def process_collection(db, app, collection, content_type, target_page):
 
         title, body = notification_text(content_type, data)
         message = messaging.Message(
-            notification=messaging.Notification(title=title, body=body),
+            # Data-only high-priority messages ensure the Android service can
+            # save the item to local history and create a tappable notification.
             data={
+                "title": title,
+                "body": body,
                 "targetPage": target_page,
                 "targetId": item.id,
                 "contentType": content_type,
+                "notificationId": f"{content_type}_{item.id}",
             },
+            android=messaging.AndroidConfig(priority="high"),
             topic=TOPIC,
         )
         message_id = messaging.send(message, app=app)
