@@ -252,7 +252,7 @@ jobs:
                       }
                   });
                   setContentView(webView);
-                  webView.loadUrl("https://htmlpreview.github.io/?https://raw.githubusercontent.com/jackmarkyt11-afk/church-connect-uafica/notifications-build/index.html");
+                  webView.loadUrl("https://raw.githack.com/jackmarkyt11-afk/church-connect-uafica/notifications-build/index.html");
               }
 
               private void setupNotifications() {
@@ -317,3 +317,5 @@ jobs:
 # Firebase sign-in compatibility rebuild
 
 # Rebuild for Firebase Auth readiness fix.
+
+# Use raw.githack so WebView loads the HTML as a real document, not inside htmlpreview's preview frame.
