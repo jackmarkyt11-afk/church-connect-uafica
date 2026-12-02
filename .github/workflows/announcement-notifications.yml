@@ -33,7 +33,7 @@ jobs:
       - name: Install Firebase Admin SDK
         run: pip install firebase-admin
 
-      - name: Send notifications for new announcements, events and flyers
+      - name: Check and send notifications for new announcements, events and flyers
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
         run: python scripts/send_announcement_notifications.py
