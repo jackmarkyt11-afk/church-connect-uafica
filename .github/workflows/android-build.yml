@@ -251,7 +251,7 @@ jobs:
                       }
                   });
                   setContentView(webView);
-                  webView.loadUrl("https://raw.githack.com/jackmarkyt11-afk/church-connect-uafica/notifications-build/index.html");
+                  webView.loadUrl("https://htmlpreview.github.io/?https://raw.githubusercontent.com/jackmarkyt11-afk/church-connect-uafica/notifications-build/index.html");
               }
 
               private void setupNotifications() {
