@@ -255,7 +255,7 @@ jobs:
                   new Thread(() -> {
                   try {
                       java.net.URL source = new java.net.URL(
-                          "https://raw.githubusercontent.com/jackmarkyt11-afk/church-connect-uafica/notifications-build/index.html");
+                          "https://raw.githubusercontent.com/jackmarkyt11-afk/church-connect-uafica/admin-panel-redesign/index.html");
                       java.net.HttpURLConnection connection =
                           (java.net.HttpURLConnection) source.openConnection();
                       connection.setConnectTimeout(15000);
