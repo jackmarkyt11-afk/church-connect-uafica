@@ -177,7 +177,12 @@ nav button.active{box-shadow:inset 0 0 0 1px #078b3514}
 .home-eyebrow{font-size:10px;font-weight:850;letter-spacing:1.35px;color:#bce8c8}
 .home-welcome h1{font-size:clamp(30px,8vw,43px);line-height:1.06;letter-spacing:-1.5px;margin:16px 0 10px;color:#fff}
 .home-welcome h1 span{color:#d2f4dc}.home-welcome p{font-size:13px;line-height:1.65;color:#e4f6e9;max-width:310px;margin:0}
-.home-feature-wrap,.home-flyers{background:#fff;border:1px solid #e2ece5;border-radius:22px;padding:17px;box-shadow:0 8px 24px #163c2010}
+.home-feature-wrap,.home-flyers,.home-notification-history{background:#fff;border:1px solid #e2ece5;border-radius:22px;padding:17px;box-shadow:0 8px 24px #163c2010}
+.home-notification-item{display:flex;align-items:flex-start;gap:11px;width:100%;padding:12px 4px;text-align:left;background:transparent;border:0;border-bottom:1px solid #edf2ee;border-radius:0;color:#173d26}
+.home-notification-item:last-child{border-bottom:0}.home-notification-icon{width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:#e9f6ed;color:#078b35;display:grid;place-items:center;font-size:16px}
+.home-notification-copy{display:block;min-width:0;flex:1}.home-notification-copy b{display:block;font-size:12px;line-height:1.4}.home-notification-copy small{display:block;color:#718077;font-size:10px;line-height:1.5;margin-top:3px}.home-notification-empty{padding:10px 2px;color:#718077;font-size:12px}
+.notification-highlight{outline:3px solid #078b35!important;outline-offset:3px;transition:outline-color .3s}
+
 .home-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
 .home-section-heading h2{font-size:19px;margin:4px 0 0;color:#173d26}
 .home-live-dot{font-size:9px;letter-spacing:.6px;font-weight:850;color:#078b35;background:#e9f6ed;padding:7px 9px;border-radius:30px;white-space:nowrap}
@@ -415,6 +420,7 @@ html[data-theme="dark"] .flyer-caption-x,html[data-theme="dark"] .flyer-caption-
   <div class="tabs" id="mainTabs"><button class="active" data-page="home" onclick="showPage('home')">Home</button><button data-page="directory" onclick="showPage('directory')">Assemblies</button><button data-page="leadership" onclick="showPage('leadership')">Leadership</button><button data-page="announcements" onclick="showPage('announcements')">Announcements</button><button data-page="events" onclick="showPage('events')">Events</button><button data-page="profile" onclick="showPage('profile')">My selection</button><button data-page="admin" id="adminTab" class="hidden" onclick="showPage('admin')">Admin</button></div>
   <section id="homePage" class="home-page">
    <div class="home-welcome"><div class="home-eyebrow">U.A.F.I.C.A. · CHURCH CONNECT</div><h1>Stay connected.<br><span>Grow together.</span></h1><p>Your church updates, upcoming gatherings and important moments — all in one place.</p><button class="home-scroll-cue" onclick="document.getElementById(&quot;homeFlyersSection&quot;).scrollIntoView({behavior:&quot;smooth&quot;,block:&quot;start&quot;})">SCROLL DOWN TO EXPLORE <span>↓</span></button></div>
+   <section class="home-notification-history"><div class="home-section-heading"><div><span class="home-eyebrow">YOUR CHURCH UPDATES</span><h2>Notification history</h2></div><span id="notificationHistoryCount" class="home-live-dot">0 updates</span></div><div id="notificationHistory"><p class="muted">Your notifications will appear here.</p></div></section>
    <div class="home-rotators"><section class="home-rotator announcement-rotator"><div class="home-rotator-head"><span class="home-rotator-icon">✦</span><div><span class="home-eyebrow">CHURCH NEWS & UPDATES</span><h2>Announcements</h2></div><button onclick="showPage('announcements')">View all →</button></div><div id="homeAnnouncementSlide" class="home-rotator-slide"><div class="home-rotator-empty">Loading church announcements…</div></div><div id="homeAnnouncementDots" class="home-rotator-dots"></div></section><section class="home-rotator event-rotator"><div class="home-rotator-head"><span class="home-rotator-icon">▣</span><div><span class="home-eyebrow">WHAT IS COMING UP</span><h2>Upcoming events</h2></div><button onclick="showPage('events')">View all →</button></div><div id="homeEventSlide" class="home-rotator-slide"><div class="home-rotator-empty">Loading upcoming events…</div></div><div id="homeEventDots" class="home-rotator-dots"></div></section></div>
    <section id="homeFlyersSection" class="home-flyers"><div class="home-section-heading"><div><span class="home-eyebrow">SHARE THE MOMENT</span><h2>Church flyers</h2></div><button class="home-view-link" onclick="showPage('flyers')">View all →</button></div><div id="homeFlyerPreview" class="home-flyer-preview"><div class="home-flyer-placeholder"><span>✧</span><b>Church flyers will appear here</b><small>Event posters, programmes and special announcements</small></div></div></section>
    <div class="home-bottom-note">One church. Many assemblies. One family.</div>
@@ -597,7 +603,7 @@ async function ccActivateUser(uid,email,profile,role,recordLogin){
  document.getElementById('navAdmin').classList.toggle('hidden',!hasAdminAccess);
  document.getElementById('superAdminTools').classList.toggle('hidden',role!=='super_admin');
  document.getElementById('editSelect').innerHTML=assemblies.map(a=>'<option value="'+a.number+'">'+a.number+'. '+esc(a.name)+'</option>').join('');
- save();renderList();showPage('home');ccLoadHomeContent();
+ save();renderList();showPage('home');ccLoadHomeContent();ccRenderNotificationHistory();ccHandlePendingNotification();
  if(role==='super_admin')await ccLoadSuperAdminData();
 }
 async function submitAuthDemo(){
@@ -634,7 +640,53 @@ async function submitAuthDemo(){
  }finally{window.ccAuthBusy=false;button.disabled=false;button.textContent=mode==='login'?'Log in':'Create account'}
 }
 function logout(){current=null;document.getElementById('app').classList.add('hidden');document.getElementById('bottomNav').classList.add('hidden');document.getElementById('auth').classList.remove('hidden');if(window.ccAuth)window.ccAuth.signOut().catch(e=>console.warn('Sign out failed:',e))}
-function showPage(p){if(p==='admin'&&!ccHasAdminAccess())p='home';['home','directory','leadership','announcements','events','flyers','profile','admin'].forEach(x=>document.getElementById(x+'Page').classList.toggle('hidden',x!==p));document.querySelectorAll('#mainTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.querySelectorAll('#bottomNav button').forEach((b,i)=>b.classList.toggle('active',['home','directory','leadership','announcements','events','profile','admin'][i]===p));if(p==='home')ccLoadHomeContent();if(p==='profile')renderProfile();if(p==='leadership')renderLeadership();if(p==='announcements')ccLoadAnnouncements();if(p==='events')ccLoadEvents();if(p==='flyers')ccLoadFlyers(false);if(p==='home')ccLoadFlyers(true);if(p==='admin'&&ccHasAdminAccess()){loadEditor();renderLeaderAdmin();document.getElementById('contentAdminTools').classList.remove('hidden');ccSetupEventVenue();ccLoadAdminContent();if(ccIsSuperAdmin())ccLoadSuperAdminData()}}
+function showPage(p){if(p==='home')ccRenderNotificationHistory();if(p==='admin'&&!ccHasAdminAccess())p='home';['home','directory','leadership','announcements','events','flyers','profile','admin'].forEach(x=>document.getElementById(x+'Page').classList.toggle('hidden',x!==p));document.querySelectorAll('#mainTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.querySelectorAll('#bottomNav button').forEach((b,i)=>b.classList.toggle('active',['home','directory','leadership','announcements','events','profile','admin'][i]===p));if(p==='home')ccLoadHomeContent();if(p==='profile')renderProfile();if(p==='leadership')renderLeadership();if(p==='announcements')ccLoadAnnouncements();if(p==='events')ccLoadEvents();if(p==='flyers')ccLoadFlyers(false);if(p==='home')ccLoadFlyers(true);if(p==='admin'&&ccHasAdminAccess()){loadEditor();renderLeaderAdmin();document.getElementById('contentAdminTools').classList.remove('hidden');ccSetupEventVenue();ccLoadAdminContent();if(ccIsSuperAdmin())ccLoadSuperAdminData()}}
+function ccReadNativeNotifications(){
+ try{
+  if(!window.ChurchConnectFiles||!window.ChurchConnectFiles.getNotifications)return [];
+  const parsed=JSON.parse(window.ChurchConnectFiles.getNotifications()||'[]');
+  return Array.isArray(parsed)?parsed:[];
+ }catch(e){console.warn('Notification history unavailable:',e);return []}
+}
+function ccRenderNotificationHistory(){
+ const host=document.getElementById('notificationHistory'),count=document.getElementById('notificationHistoryCount');
+ if(!host)return;
+ const items=ccReadNativeNotifications();
+ if(count)count.textContent=items.length+' update'+(items.length===1?'':'s');
+ host.innerHTML=items.length?items.slice(0,20).map(x=>{
+  const icon=x.contentType==='event'?'▣':x.contentType==='flyer'?'▧':'✦';
+  const date=x.receivedAt?new Date(Number(x.receivedAt)).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+  return '<button type="button" class="home-notification-item" onclick="ccOpenNotificationFromHistory(&quot;'+esc(x.id||'')+'&quot;)"><span class="home-notification-icon">'+icon+'</span><span class="home-notification-copy"><b>'+esc(x.title||'Church update')+'</b><small>'+esc(x.body||'')+(date?' · '+esc(date):'')+'</small></span></button>';
+ }).join(''):'<div class="home-notification-empty">No notifications yet. New church announcements, events and flyers will appear here.</div>';
+}
+function ccOpenNotificationFromHistory(id){
+ const item=ccReadNativeNotifications().find(x=>String(x.id)===String(id));
+ if(item)ccOpenNotificationTarget(item);
+}
+function ccHandlePendingNotification(){
+ try{
+  if(!window.ChurchConnectFiles||!window.ChurchConnectFiles.getPendingNotification)return;
+  const item=JSON.parse(window.ChurchConnectFiles.getPendingNotification()||'{}');
+  if(!item||!item.targetPage)return;
+  window.ChurchConnectFiles.clearPendingNotification();
+  ccOpenNotificationTarget(item);
+ }catch(e){console.warn('Could not open notification destination:',e)}
+}
+async function ccOpenNotificationTarget(item){
+ const page=['announcements','events','flyers'].includes(item.targetPage)?item.targetPage:'home';
+ showPage(page);
+ if(page==='announcements')await ccLoadAnnouncements();
+ if(page==='events')await ccLoadEvents();
+ if(page==='flyers')await ccLoadFlyers(false);
+ if(page==='flyers'&&item.targetId){await ccOpenFlyer(item.targetId);return}
+ if(item.targetId){
+  const selector=page==='announcements'?'#announcementList article[data-content-id="'+CSS.escape(item.targetId)+'"]':page==='events'?'#eventList article[data-content-id="'+CSS.escape(item.targetId)+'"]':null;
+  if(selector){
+   const target=document.querySelector(selector);
+   if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.add('notification-highlight');setTimeout(()=>target.classList.remove('notification-highlight'),2600)}
+  }
+ }
+}
 function setupLeadership(){document.getElementById('leaderRole').innerHTML=leadershipRoles.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join('')}
 function renderLeadership(){let q=(document.getElementById('leaderSearch')?.value||'').trim().toLowerCase(),total=0,occupied=0;let html=leadershipRoles.map(role=>{let people=leadership[role]||[];total+=people.length;if(people.length)occupied++;let filtered=people.filter(p=>(role+' '+p.name+' '+p.phone+' '+p.email+' '+p.location).toLowerCase().includes(q));if(q&&!filtered.length)return '';return `<details class="public-leader-group" ${q?'open':''}><summary><span class="public-leader-icon">♙</span><span class="public-leader-title"><b>${esc(role)}</b><small>${people.length?people.length+' '+(people.length===1?'leader':'leaders'):'No names listed yet'}</small></span><span class="public-leader-chevron">⌄</span></summary><div class="public-leader-people">${filtered.length?filtered.map(p=>`<div class="leader-person"><b>${esc(p.name)}</b>${p.phone?`<div><a href="tel:${esc(p.phone)}">☎ ${esc(p.phone)}</a></div>`:''}${p.email?`<div><a href="mailto:${esc(p.email)}">${esc(p.email)}</a></div>`:''}${p.location?`<div class="muted">${esc(p.location)}</div>`:''}</div>`).join(''):(q?'':'<div class="muted" style="padding:9px 2px">No names have been added under this position yet.</div>')}</div></details>`}).join('');document.getElementById('leaderSummary').textContent=`${total} leaders listed · ${occupied} of ${leadershipRoles.length} positions filled`;document.getElementById('leadershipList').innerHTML=html||'<p class="muted">No matching leaders found. Try another name or position.</p>'}
 function addLeader(){if(!ccHasAdminAccess()){alert('Only the Super Admin can manage this directory.');return}let role=document.getElementById('leaderRole').value,name=document.getElementById('leaderName').value.trim(),phone=document.getElementById('leaderPhone').value.trim(),email=document.getElementById('leaderEmail').value.trim(),location=document.getElementById('leaderLocation').value.trim();if(!name||!phone){document.getElementById('leaderAdminMessage').textContent='Please enter the person’s full name and phone number.';return}if((leadership[role]||[]).length>=50){document.getElementById('leaderAdminMessage').textContent=`${role} already has 50 people. This position is full.`;return}leadership[role].push({id:Date.now().toString(),name,phone,email,location});save();document.getElementById('leaderName').value='';document.getElementById('leaderPhone').value='';document.getElementById('leaderEmail').value='';document.getElementById('leaderLocation').value='';document.getElementById('leaderAdminMessage').textContent=`${name} added under ${role}.`;renderLeaderAdmin();renderLeadership()}
@@ -669,7 +721,7 @@ async function ccLoadFlyers(homeOnly=false){
   host.className=homeOnly?'home-flyer-grid':'flyer-gallery';
   host.innerHTML=visible.map(x=>{
    const date=x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'U.A.F.I.C.A.';
-   return '<article class="flyer-card"><img src="'+esc(x.imageData||x.imageUrl||'')+'" alt="'+esc(x.title||'Church flyer')+'" loading="lazy"><div class="flyer-card-info"><b>'+esc(x.title||'Church flyer')+'</b><small>'+esc(date)+'</small></div><div class="flyer-card-actions"><button type="button" onclick="ccOpenFlyer(&quot;'+esc(x.id)+'&quot;)">Open flyer</button><button type="button" onclick="ccDownloadFlyer(&quot;'+esc(x.id)+'&quot;)">↓ Download</button></div></article>';
+   return '<article data-content-id="'+esc(x.id||'')+'" class="flyer-card"><img src="'+esc(x.imageData||x.imageUrl||'')+'" alt="'+esc(x.title||'Church flyer')+'" loading="lazy"><div class="flyer-card-info"><b>'+esc(x.title||'Church flyer')+'</b><small>'+esc(date)+'</small></div><div class="flyer-card-actions"><button type="button" onclick="ccOpenFlyer(&quot;'+esc(x.id)+'&quot;)">Open flyer</button><button type="button" onclick="ccDownloadFlyer(&quot;'+esc(x.id)+'&quot;)">↓ Download</button></div></article>';
   }).join('');
  }catch(e){
   host.innerHTML='<div class="empty-state"><b>Flyers could not be loaded</b><p>'+esc(e.code||e.message||'Please check your connection.')+'</p></div>';
@@ -816,7 +868,7 @@ async function ccLoadAnnouncements(){
  const render=items=>{el.innerHTML=items.map(x=>{
   const stamp=ccOfflineDateValue(x.createdAt);
   const date=stamp?stamp.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'CHURCH UPDATE';
-  return '<article class="news-card announcement-card"><div class="news-card-top"><span class="news-icon"><img class="news-logo" src="'+logoSrc+'" alt="U.A.F.I.C.A. logo"></span><span class="news-kicker">OFFICIAL ANNOUNCEMENT</span><span class="news-date">'+esc(date)+'</span></div><h3>'+esc(x.title||'Church announcement')+'</h3><p class="news-copy">'+esc(x.message||'')+'</p><div class="news-footer"><span class="news-brand-dot"></span><span>U.A.F.I.C.A. · Church Connect</span></div></article>';
+  return '<article data-content-id="'+esc(x.id||'')+'" class="news-card announcement-card"><div class="news-card-top"><span class="news-icon"><img class="news-logo" src="'+logoSrc+'" alt="U.A.F.I.C.A. logo"></span><span class="news-kicker">OFFICIAL ANNOUNCEMENT</span><span class="news-date">'+esc(date)+'</span></div><h3>'+esc(x.title||'Church announcement')+'</h3><p class="news-copy">'+esc(x.message||'')+'</p><div class="news-footer"><span class="news-brand-dot"></span><span>U.A.F.I.C.A. · Church Connect</span></div></article>';
  }).join('')||'<div class="empty-state"><span class="empty-icon">U</span><b>No announcements yet</b><p>Church updates and important messages will appear here.</p></div>'};
  try{
   const snap=await window.ccDb.collection('announcements').where('published','==',true).get();
@@ -837,7 +889,7 @@ async function ccLoadEvents(){
   const day=valid?dt.toLocaleDateString(undefined,{day:'2-digit'}):'—';
   const month=valid?dt.toLocaleDateString(undefined,{month:'short'}).toUpperCase():'DATE';
   const dateText=valid?dt.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Date to be announced';
-  return '<article class="news-card event-card"><div class="event-card-main"><div class="event-date-tile"><b>'+esc(day)+'</b><span>'+esc(month)+'</span></div><div class="event-title-wrap"><span class="news-kicker">CHURCH EVENT</span><h3>'+esc(x.title||'Church event')+'</h3><span class="event-date-line">'+esc(dateText)+'</span></div></div>'+(x.description?'<p class="news-copy event-description">'+esc(x.description)+'</p>':'')+'<div class="event-details">'+(x.time?'<span><i>◷</i>'+esc(x.time)+'</span>':'')+'<span><i>⌖</i>'+esc(x.venue||'Venue to be announced')+'</span></div><div class="news-footer"><span class="news-brand-dot"></span><span>U.A.F.I.C.A. · Church Connect</span></div></article>';
+  return '<article data-content-id="'+esc(x.id||'')+'" class="news-card event-card"><div class="event-card-main"><div class="event-date-tile"><b>'+esc(day)+'</b><span>'+esc(month)+'</span></div><div class="event-title-wrap"><span class="news-kicker">CHURCH EVENT</span><h3>'+esc(x.title||'Church event')+'</h3><span class="event-date-line">'+esc(dateText)+'</span></div></div>'+(x.description?'<p class="news-copy event-description">'+esc(x.description)+'</p>':'')+'<div class="event-details">'+(x.time?'<span><i>◷</i>'+esc(x.time)+'</span>':'')+'<span><i>⌖</i>'+esc(x.venue||'Venue to be announced')+'</span></div><div class="news-footer"><span class="news-brand-dot"></span><span>U.A.F.I.C.A. · Church Connect</span></div></article>';
  }).join('')||'<div class="empty-state"><span class="empty-icon">▣</span><b>No events scheduled yet</b><p>Upcoming services, gatherings and church activities will appear here.</p></div>'};
  try{
   const snap=await window.ccDb.collection('events').where('published','==',true).get();
