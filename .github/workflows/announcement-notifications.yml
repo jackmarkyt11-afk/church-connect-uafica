@@ -2,6 +2,12 @@ name: Send Church Connect Announcement Notifications
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - notifications-build
+    paths:
+      - '.github/workflows/announcement-notifications.yml'
+      - 'scripts/send_announcement_notifications.py'
   schedule:
     - cron: "*/5 * * * *"
 
