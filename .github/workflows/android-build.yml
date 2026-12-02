@@ -266,7 +266,7 @@ jobs:
                               new java.io.InputStreamReader(connection.getInputStream(),
                                   java.nio.charset.StandardCharsets.UTF_8))) {
                           String line;
-                          while ((line = reader.readLine()) != null) html.append(line).append('\\n');
+                          while ((line = reader.readLine()) != null) html.append(line).append('\n');
                       } finally {
                           connection.disconnect();
                       }
