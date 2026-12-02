@@ -1,4 +1,4 @@
-name: Send Church Connect Announcement Notifications
+name: Send Church Connect Content Notifications
 
 on:
   workflow_dispatch:
@@ -15,11 +15,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: church-connect-announcement-notifications
+  group: church-connect-content-notifications
   cancel-in-progress: false
 
 jobs:
-  send-announcement-notifications:
+  send-content-notifications:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -33,7 +33,7 @@ jobs:
       - name: Install Firebase Admin SDK
         run: pip install firebase-admin
 
-      - name: Send notifications for new announcements
+      - name: Send notifications for new announcements, events and flyers
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
         run: python scripts/send_announcement_notifications.py
