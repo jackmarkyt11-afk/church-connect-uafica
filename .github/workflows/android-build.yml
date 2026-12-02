@@ -274,6 +274,16 @@ jobs:
               }
 
               @Override
+              protected void onNewIntent(Intent intent) {
+                  super.onNewIntent(intent);
+                  setIntent(intent);
+                  if (webView != null) {
+                      webView.post(() -> webView.evaluateJavascript(
+                          "if(window.ccHandlePendingNotification){window.ccHandlePendingNotification();}", null));
+                  }
+              }
+
+              @Override
               protected void onActivityResult(int requestCode, int resultCode, Intent data) {
                   super.onActivityResult(requestCode, resultCode, data);
                   if (requestCode == FILE_CHOOSER_REQUEST && filePathCallback != null) {
