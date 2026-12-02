@@ -1,3 +1,4 @@
+# Build trigger: Firebase login readiness fix
 name: Build Church Connect APK
 
 on:
