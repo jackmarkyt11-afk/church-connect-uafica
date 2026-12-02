@@ -252,7 +252,35 @@ jobs:
                       }
                   });
                   setContentView(webView);
-                  webView.loadUrl("https://raw.githack.com/jackmarkyt11-afk/church-connect-uafica/notifications-build/index.html");
+                  new Thread(() -> {
+                  try {
+                      java.net.URL source = new java.net.URL(
+                          "https://raw.githubusercontent.com/jackmarkyt11-afk/church-connect-uafica/notifications-build/index.html");
+                      java.net.HttpURLConnection connection =
+                          (java.net.HttpURLConnection) source.openConnection();
+                      connection.setConnectTimeout(15000);
+                      connection.setReadTimeout(20000);
+                      connection.setRequestProperty("Cache-Control", "no-cache");
+                      StringBuilder html = new StringBuilder();
+                      try (java.io.BufferedReader reader = new java.io.BufferedReader(
+                              new java.io.InputStreamReader(connection.getInputStream(),
+                                  java.nio.charset.StandardCharsets.UTF_8))) {
+                          String line;
+                          while ((line = reader.readLine()) != null) html.append(line).append('\\n');
+                      } finally {
+                          connection.disconnect();
+                      }
+                      webView.post(() -> webView.loadDataWithBaseURL(
+                          "https://jackmarkyt11-afk.github.io/church-connect-uafica/",
+                          html.toString(), "text/html", "UTF-8", null));
+                  } catch (Exception error) {
+                      android.util.Log.e("ChurchConnect", "Could not load Church Connect", error);
+                      webView.post(() -> android.widget.Toast.makeText(
+                          MainActivity.this,
+                          "Unable to load Church Connect. Please check your internet connection.",
+                          android.widget.Toast.LENGTH_LONG).show());
+                  }
+              }).start();
               }
 
               private void setupNotifications() {
