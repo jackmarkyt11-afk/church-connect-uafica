@@ -12,6 +12,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.Map;
 
+// Test-branch notification handler; the preview build loads the matching test-branch website.
 public class ChurchConnectMessagingService extends FirebaseMessagingService {
     private static final String PREFS = "church_connect_notifications";
     private static final int MAX_HISTORY = 100;
