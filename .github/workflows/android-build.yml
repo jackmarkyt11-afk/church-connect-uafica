@@ -312,3 +312,5 @@ jobs:
         with:
           name: Church-Connect-Test-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+
+# Firebase sign-in compatibility rebuild
